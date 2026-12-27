@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vores Madplan</title>
+  <meta name="theme-color" content="#4f6f52" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Madplan" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            sage: {
+              50: '#f1f5f1',
+              100: '#e0e9e0',
+              200: '#c3d5c4',
+              500: '#4f6f52',
+              600: '#415d44',
+              700: '#354c37',
+            },
+            appbg: '#f6f7f5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f6f7f5;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-fade { animation: fadeIn 0.18s ease-out forwards; }
+    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ==================== LOGIN / OPRET BRUGER SKÆRM ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-appbg">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-stone-200/80 p-6 sm:p-8 space-y-6 animate-slide-up">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-sage-500 text-white flex items-center justify-center text-3xl shadow-sm">
+          🍽️
+        </div>
+        <h1 class="text-xl font-bold text-stone-800 tracking-tight">Vores Madplan</h1>
+        <p id="auth-heading" class="text-sm font-semibold text-sage-600">Opret bruger</p>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div id="auth-name-group">
+          <label for="auth-name" class="block text-xs font-semibold text-stone-600 mb-1">Navn</label>
+          <input
+            id="auth-name"
+            type="text"
+            autocomplete="name"
+            placeholder="Dit navn"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="auth-email" class="block text-xs font-semibold text-stone-600 mb-1">E-mail</label>
+          <input
+            id="auth-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="din@mail.dk"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="auth-password" class="block text-xs font-semibold text-stone-600 mb-1">Kodeord (min. 4 tegn)</label>
+          <input
+            id="auth-password"
+            type="password"
+            required
+            minlength="4"
+            autocomplete="current-password"
+            placeholder="••••"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <button
+          id="auth-submit-btn"
+          type="submit"
+          class="w-full py-3 min-h-[46px] rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition-all active:scale-95"
+        >
+          Opret bruger
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SELVE APPEN ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Enkel topbar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80">
+      <div class="max-w-4xl mx-auto px-4 pt-safe pb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+            🍽️
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-stone-800 truncate">Vores Madplan</h1>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-100 text-xs font-semibold text-stone-700">
+            <span id="topbar-user-name" class="max-w-[110px] sm:max-w-[160px] truncate"></span>
+            <span id="topbar-admin-badge" class="hidden px-1.5 py-0.5 rounded-md bg-sage-500 text-white text-[10px] font-bold leading-none">Admin</span>
+          </div>
+          <button
+            id="btn-logout"
+            type="button"
+            class="px-3 py-1.5 min-h-[36px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors active:scale-95"
+          >
+            Log ud
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop fane-række -->
+      <div class="hidden sm:block max-w-4xl mx-auto px-4 pb-3">
+        <div class="grid grid-cols-3 gap-2 p-1 bg-stone-100 rounded-2xl">
+          <button
+            id="tab-madplan"
+            type="button"
+            class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-sage-700 shadow-sm"
+          >
+            <span>📅</span><span>Madplan</span>
+          </button>
+          <button
+            id="tab-fryser"
+            type="button"
+            class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-stone-600 hover:text-stone-900"
+          >
+            <span>❄️</span><span>Fryser</span>
+            <span id="freezer-badge" class="px-2 py-0.5 text-xs rounded-full bg-stone-200 text-stone-700 font-bold">0</span>
+          </button>
+          <button
+            id="tab-familie"
+            type="button"
+            class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-stone-600 hover:text-stone-900"
+          >
+            <span>👨‍👩‍👧‍👦</span><span>Familie</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hovedindhold -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 pb-28 sm:pb-12">
+
+      <!-- ==================== FANE 1: MADPLAN ==================== -->
+      <section id="view-madplan" class="space-y-4">
+        <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+            <button
+              id="btn-prev-week"
+              type="button"
+              aria-label="Forrige uge"
+              class="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 active:scale-95 transition-all"
+            >
+              ←
+            </button>
+            <div class="text-center px-2">
+              <div id="week-title" class="text-base sm:text-lg font-bold text-stone-800">Uge --</div>
+              <div id="week-dates" class="text-xs text-stone-500 font-medium">--</div>
+            </div>
+            <button
+              id="btn-next-week"
+              type="button"
+              aria-label="Næste uge"
+              class="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 active:scale-95 transition-all"
+            >
+              →
+            </button>
+          </div>
+          <button
+            id="btn-current-week"
+            type="button"
+            class="w-full sm:w-auto px-4 py-2.5 min-h-[42px] rounded-2xl bg-sage-50 hover:bg-sage-100 text-sage-700 font-semibold text-sm transition-colors active:scale-95"
+          >
+            Nuværende uge
+          </button>
+        </div>
+
+        <div id="days-container" class="space-y-3.5"></div>
+      </section>
+
+      <!-- ==================== FANE 2: FRYSER ==================== -->
+      <section id="view-fryser" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+          <div id="freezer-location-tabs" class="grid grid-cols-3 gap-1.5 p-1 bg-stone-100 rounded-2xl"></div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+              <input
+                id="freezer-search"
+                type="text"
+                placeholder="Søg i fryseren..."
+                class="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+              />
+            </div>
+            <button
+              id="btn-add-freezer"
+              type="button"
+              class="px-5 py-2.5 min-h-[44px] rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <span>+</span><span>Tilføj vare</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="freezer-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- ==================== FANE 3: FAMILIE ==================== -->
+      <section id="view-familie" class="hidden space-y-4">
+        <!-- Oversigt over de 4 familiemedlemmer (synlig for alle) -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-stone-800">Familiemedlemmer</h2>
+          <div id="family-overview" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <!-- Redigering (KUN hvis isAdminUser(currentUser) === true) -->
+          <form id="form-family-admin" class="hidden pt-4 border-t border-stone-100 space-y-3">
+            <h3 class="text-sm font-bold text-stone-700">Rediger navne og emojis</h3>
+            <div id="family-admin-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="flex justify-end pt-1">
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition-all active:scale-95"
+              >
+                Gem familie
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Neutral oplysning for ikke-administratorer -->
+        <div id="family-non-admin-note" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 text-center">
+          <p class="text-sm text-stone-600">Kun administratoren kan ændre familieopsætning og brugerkonti.</p>
+        </div>
+
+        <!-- Brugerstyring (KUN hvis isAdminUser(currentUser) === true) -->
+        <div id="family-admin-users" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-stone-800">Brugerkonti</h2>
+
+          <div id="users-list" class="space-y-2"></div>
+
+          <form id="form-create-user" class="pt-4 border-t border-stone-100 space-y-3">
+            <h3 class="text-sm font-bold text-stone-700">Opret nyt login</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                id="new-user-name"
+                type="text"
+                required
+                placeholder="Navn"
+                class="px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500"
+              />
+              <input
+                id="new-user-email"
+                type="email"
+                required
+                placeholder="E-mail"
+                class="px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500"
+              />
+              <input
+                id="new-user-password"
+                type="password"
+                required
+                minlength="4"
+                placeholder="Kodeord (min. 4)"
+                class="px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500"
+              />
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition-all active:scale-95"
+              >
+                Opret login
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fast bundnavigation (mobil) -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200/90 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+      <div class="grid grid-cols-3 gap-1 px-2 pt-1.5">
+        <button
+          id="nav-madplan"
+          type="button"
+          class="flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-2xl text-sage-600 bg-sage-50 font-bold transition-all active:scale-95"
+        >
+          <span class="text-xl leading-none mb-1">📅</span>
+          <span class="text-[11px]">Madplan</span>
+        </button>
+        <button
+          id="nav-fryser"
+          type="button"
+          class="relative flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-2xl text-stone-500 font-medium transition-all active:scale-95"
+        >
+          <div class="relative">
+            <span class="text-xl leading-none mb-1 block">❄️</span>
+            <span id="freezer-badge-mobile" class="absolute -top-1.5 -right-3.5 px-1.5 py-0.5 text-[10px] leading-none rounded-full bg-sage-500 text-white font-bold hidden">0</span>
+          </div>
+          <span class="text-[11px]">Fryser</span>
+        </button>
+        <button
+          id="nav-familie"
+          type="button"
+          class="flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-2xl text-stone-500 font-medium transition-all active:scale-95"
+        >
+          <span class="text-xl leading-none mb-1">👨‍👩‍👧‍👦</span>
+          <span class="text-[11px]">Familie</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: REDIGER DAG ==================== -->
+  <div id="modal-edit-day" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4 animate-fade">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-stone-200 overflow-hidden animate-slide-up">
+      <div class="px-5 py-4 bg-appbg border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <h2 id="edit-day-title" class="text-base font-bold text-stone-800">Rediger dag</h2>
+          <p id="edit-day-subtitle" class="text-xs text-stone-500"></p>
+        </div>
+        <button type="button" data-close-modal="modal-edit-day" class="p-2 rounded-xl hover:bg-stone-200/70 text-stone-500">✕</button>
+      </div>
+      <form id="form-edit-day" class="p-5 space-y-4">
+        <input type="hidden" id="edit-day-key" />
+        <div>
+          <label for="edit-dish-name" class="block text-xs font-semibold text-stone-600 mb-1">Ret</label>
+          <input
+            id="edit-dish-name"
+            type="text"
+            placeholder="F.eks. Spaghetti Bolognese"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+        <div>
+          <label for="edit-dish-link" class="block text-xs font-semibold text-stone-600 mb-1">Link til opskrift (valgfrit)</label>
+          <input
+            id="edit-dish-link"
+            type="text"
+            placeholder="https://www.valdemarsro.dk/..."
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+        <div>
+          <label for="edit-dish-note" class="block text-xs font-semibold text-stone-600 mb-1">Kort note (valgfrit)</label>
+          <textarea
+            id="edit-dish-note"
+            rows="2"
+            placeholder="F.eks. Tag kød op om morgenen"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm resize-none"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-edit-day" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm">Annuller</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm">Gem ret</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TILFØJ / REDIGER FRYSERVARE ==================== -->
+  <div id="modal-freezer-item" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4 animate-fade">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-stone-200 overflow-hidden animate-slide-up">
+      <div class="px-5 py-4 bg-appbg border-b border-stone-200 flex items-center justify-between">
+        <h2 id="freezer-modal-title" class="text-base font-bold text-stone-800">Tilføj vare</h2>
+        <button type="button" data-close-modal="modal-freezer-item" class="p-2 rounded-xl hover:bg-stone-200/70 text-stone-500">✕</button>
+      </div>
+      <form id="form-freezer-item" class="p-5 space-y-3.5">
+        <input type="hidden" id="freezer-item-id" />
+        <div>
+          <label for="freezer-name" class="block text-xs font-semibold text-stone-600 mb-1">Navn på varen *</label>
+          <input
+            id="freezer-name"
+            type="text"
+            required
+            placeholder="F.eks. Hjemmelavet lasagne"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+        <div>
+          <label for="freezer-location" class="block text-xs font-semibold text-stone-600 mb-1">Fryser</label>
+          <select
+            id="freezer-location"
+            class="w-full px-3.5 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm font-medium"
+          >
+            <option value="kitchen">🏠 Køkkenfryser</option>
+            <option value="garage">🚗 Garagefryser</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="freezer-category" class="block text-xs font-semibold text-stone-600 mb-1">Kategori</label>
+            <select
+              id="freezer-category"
+              class="w-full px-3 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+            >
+              <option value="Rester & Færdigretter">🍲 Rester & Færdigretter</option>
+              <option value="Kød & Fisk">🥩 Kød & Fisk</option>
+              <option value="Grøntsager">🥦 Grøntsager</option>
+              <option value="Brød & Bagværk">🥖 Brød & Bagværk</option>
+              <option value="Is & Sødt">🍦 Is & Sødt</option>
+              <option value="Andet">📦 Andet</option>
+            </select>
+          </div>
+          <div>
+            <label for="freezer-date" class="block text-xs font-semibold text-stone-600 mb-1">Indfrosset dato</label>
+            <input
+              id="freezer-date"
+              type="date"
+              class="w-full px-3 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+            />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="freezer-qty" class="block text-xs font-semibold text-stone-600 mb-1">Antal</label>
+            <input
+              id="freezer-qty"
+              type="number"
+              min="1"
+              value="1"
+              class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+            />
+          </div>
+          <div>
+            <label for="freezer-unit" class="block text-xs font-semibold text-stone-600 mb-1">Enhed</label>
+            <input
+              id="freezer-unit"
+              type="text"
+              value="stk"
+              placeholder="stk, port., pose"
+              class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="freezer-note" class="block text-xs font-semibold text-stone-600 mb-1">Note (valgfrit)</label>
+          <input
+            id="freezer-note"
+            type="text"
+            placeholder="F.eks. Nederste skuffe"
+            class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 text-sm"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-freezer-item" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm">Annuller</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm">Gem vare</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SÆT PÅ MADPLAN ==================== -->
+  <div id="modal-to-mealplan" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4 animate-fade">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-stone-200 overflow-hidden animate-slide-up">
+      <div class="px-5 py-4 bg-appbg border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-stone-800">Sæt på madplan</h2>
+          <p id="to-mealplan-item-name" class="text-xs text-stone-500 truncate max-w-[220px]"></p>
+        </div>
+        <button type="button" data-close-modal="modal-to-mealplan" class="p-2 rounded-xl hover:bg-stone-200/70 text-stone-500">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <p id="to-mealplan-week-label" class="text-xs font-semibold uppercase tracking-wider text-stone-400">Vælg dag</p>
+        <div id="to-mealplan-days" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BEKRÆFT SLETNING ==================== -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4 animate-fade">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-xl border border-stone-200 p-6 text-center space-y-4 animate-slide-up">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-2xl mx-auto">🗑️</div>
+      <div>
+        <h3 id="confirm-title" class="text-base font-bold text-stone-800">Slet?</h3>
+        <p id="confirm-message" class="text-sm text-stone-500 mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm">Annuller</button>
+        <button id="btn-confirm-ok" type="button" class="py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm">Slet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-stone-800 text-white text-sm font-medium shadow-lg"></div>
+
+  <!-- ==================== APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Sæt din egen e-mailadresse her for at få administrator-rettigheder.
+    // Ingen bliver automatisk administrator ved oprettelse.
+    const ADMIN_EMAIL = '';
+
+    // Tjekker udelukkende mod ADMIN_EMAIL (stoler aldrig på gemt role-felt)
+    function isAdminUser(user) {
+      if (!user || !user.email) return false;
+      const adminEmail = ADMIN_EMAIL.trim().toLowerCase();
+      if (!adminEmail) return false;
+      return user.email.trim().toLowerCase() === adminEmail;
+    }
+
+    // ==========================================
+    // KONSTANTER & STANDARDDATA
+    // ==========================================
+    const DAYS = [
+      { key: 'mon', label: 'Mandag' },
+      { key: 'tue', label: 'Tirsdag' },
+      { key: 'wed', label: 'Onsdag' },
+      { key: 'thu', label: 'Torsdag' },
+      { key: 'fri', label: 'Fredag' },
+      { key: 'sat', label: 'Lørdag' },
+      { key: 'sun', label: 'Søndag' },
+    ];
+
+    const CATEGORY_ICONS = {
+      'Rester & Færdigretter': '🍲',
+      'Kød & Fisk': '🥩',
+      'Grøntsager': '🥦',
+      'Brød & Bagværk': '🥖',
+      'Is & Sødt': '🍦',
+      'Andet': '📦',
+    };
+
+    const FREEZER_LOCATIONS = [
+      { id: 'all', label: 'Alle', icon: '' },
+      { id: 'kitchen', label: 'Køkkenfryser', icon: '🏠' },
+      { id: 'garage', label: 'Garagefryser', icon: '🚗' },
+    ];
+
+    const EMOJI_CHOICES = ['👩', '👨', '👧', '👦', '🧑', '👶', '🦊', '🐻', '🐱', '🐶', '🦁', '🦄'];
+
+    const DEFAULT_FAMILY = [
+      { id: 'm1', name: 'Signe', role: 'Voksen', emoji: '👩' },
+      { id: 'm2', name: 'Kim', role: 'Voksen', emoji: '👨' },
+      { id: 'm3', name: 'Lucka', role: 'Barn', emoji: '👧' },
+      { id: 'm4', name: 'Villads', role: 'Barn', emoji: '👦' },
+    ];
+
+    const LEGACY_NAME_MAP = {
+      'Voksen 1': 'Signe',
+      'Voksen 2': 'Kim',
+      'Barn 1': 'Lucka',
+      'Barn 2': 'Villads',
+    };
+
+    const STORAGE_KEYS = {
+      users: 'vm_users_v1',
+      session: 'vm_session_v1',
+      family: 'vm_family_v1',
+      meals: 'vm_meals_v1',
+      freezer: 'vm_freezer_v1',
+    };
+
+    // ==========================================
+    // APP STATE
+    // ==========================================
+    let db = null;
+    let auth = null;
+    let fbUser = null;
+    let isFirebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'vores-madplan-app';
+
+    let users = [];
+    let currentUser = null;
+    let familyMembers = JSON.parse(JSON.stringify(DEFAULT_FAMILY));
+    let mealPlansMap = {};
+    let freezerItems = [];
+
+    let activeTab = 'madplan';
+    let weekOffset = 0;
+    let selectedLocation = 'all';
+    let searchQuery = '';
+    let toMealPlanItem = null;
+    let confirmCallback = null;
+
+    // ==========================================
+    // HJÆLPEFUNKTIONER
+    // ==========================================
+    async function hashPassword(password) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(String(password))
+          );
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch (err) {
+        console.error('Hash fallback used:', err);
+      }
+      // Simpel fallback hvis crypto.subtle ikke er tilgængelig
+      let hash = 0;
+      const str = String(password);
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'fb_' + Math.abs(hash).toString(16);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatRecipeUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      if (!trimmed) return '';
+      return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+    }
+
+    function getMondayOfWeek(offsetWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = (day === 0 ? -6 : 1 - day) + offsetWeeks * 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      monday.setHours(0, 0, 0, 0);
+      return monday;
+    }
+
+    function getISOWeekInfo(mondayDate) {
+      const target = new Date(mondayDate.valueOf());
+      const dayNr = (mondayDate.getDay() + 6) % 7;
+      target.setDate(target.getDate() - dayNr + 3);
+      const firstThursday = target.valueOf();
+      target.setMonth(0, 1);
+      if (target.getDay() !== 4) {
+        target.setMonth(0, 1 + ((4 - target.getDay()) + 7) % 7);
+      }
+      const weekNumber = 1 + Math.ceil((firstThursday - target) / 604800000);
+      const year = new Date(firstThursday).getFullYear();
+      return { year, weekNumber, weekId: `${year}-W${String(weekNumber).padStart(2, '0')}` };
+    }
+
+    function formatShortDate(date) {
+      return date.toLocaleDateString('da-DK', { day: 'numeric', month: 'short' });
+    }
+
+    function isSameDay(d1, d2) {
+      return d1.getFullYear() === d2.getFullYear() &&
+        d1.getMonth() === d2.getMonth() &&
+        d1.getDate() === d2.getDate();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    function migrateFamilyMembers(list) {
+      if (!Array.isArray(list) || list.length !== 4) {
+        return { members: JSON.parse(JSON.stringify(DEFAULT_FAMILY)), changed: false };
+      }
+      let changed = false;
+      const migrated = list.map((m) => {
+        if (m && LEGACY_NAME_MAP[m.name]) {
+          changed = true;
+          return { ...m, name: LEGACY_NAME_MAP[m.name] };
+        }
+        return m;
+      });
+      return { members: migrated, changed };
+    }
+
+    // ==========================================
+    // LOCALSTORAGE FALLBACK
+    // ==========================================
+    function loadLocalData() {
+      try {
+        const rawUsers = localStorage.getItem(STORAGE_KEYS.users);
+        users = rawUsers ? JSON.parse(rawUsers) : [];
+        const rawFamily = localStorage.getItem(STORAGE_KEYS.family);
+        if (rawFamily) {
+          const { members, changed } = migrateFamilyMembers(JSON.parse(rawFamily));
+          familyMembers = members;
+          if (changed) localStorage.setItem(STORAGE_KEYS.family, JSON.stringify(members));
+        }
+        const rawMeals = localStorage.getItem(STORAGE_KEYS.meals);
+        mealPlansMap = rawMeals ? JSON.parse(rawMeals) : {};
+        const rawFreezer = localStorage.getItem(STORAGE_KEYS.freezer);
+        freezerItems = rawFreezer ? JSON.parse(rawFreezer) : [];
+        const rawSession = localStorage.getItem(STORAGE_KEYS.session);
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed && parsed.email) {
+            const match = users.find((u) => u.email.toLowerCase() === parsed.email.toLowerCase());
+            currentUser = match || parsed;
+          }
+        }
+      } catch (err) {
+        console.error('LocalStorage load error:', err);
+      }
+    }
+
+    function saveLocalUsers() {
+      try { localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users)); } catch (e) {}
+    }
+    function saveLocalFamily() {
+      try { localStorage.setItem(STORAGE_KEYS.family, JSON.stringify(familyMembers)); } catch (e) {}
+    }
+    function saveLocalMeals() {
+      try { localStorage.setItem(STORAGE_KEYS.meals, JSON.stringify(mealPlansMap)); } catch (e) {}
+    }
+    function saveLocalFreezer() {
+      try { localStorage.setItem(STORAGE_KEYS.freezer, JSON.stringify(freezerItems)); } catch (e) {}
+    }
+    function saveSession(user) {
+      try {
+        if (user) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+        else localStorage.removeItem(STORAGE_KEYS.session);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // FIREBASE INITIALISERING & REAL-TIME SYNC
+    // ==========================================
+    async function initDataLayer() {
+      loadLocalData();
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          renderAuthOrApp();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        fbUser = auth.currentUser;
+        if (!fbUser) {
+          renderAuthOrApp();
+          return;
+        }
+
+        isFirebaseReady = true;
+        subscribeToFirestore();
+      } catch (err) {
+        console.error('Firebase init error (bruger localStorage):', err);
+      }
+
+      renderAuthOrApp();
+    }
+
+    function subscribeToFirestore() {
+      if (!fbUser || !db) return;
+
+      // Brugere
+      onSnapshot(
+        collection(db, 'artifacts', appId, 'public', 'data', 'app_users'),
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          users = list;
+          saveLocalUsers();
+
+          if (currentUser) {
+            const updated = users.find((u) => u.email.toLowerCase() === currentUser.email.toLowerCase());
+            if (updated) currentUser = updated;
+          }
+          renderAuthOrApp();
+        },
+        (err) => console.error('Users snapshot error:', err)
+      );
+
+      // Familieindstillinger
+      const familyRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_settings', 'profile');
+      onSnapshot(
+        familyRef,
+        (snap) => {
+          if (snap.exists() && snap.data().members) {
+            const { members, changed } = migrateFamilyMembers(snap.data().members);
+            familyMembers = members;
+            saveLocalFamily();
+            if (changed) {
+              setDoc(familyRef, { members, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            }
+          }
+          renderMadplan();
+          renderFamily();
+        },
+        (err) => console.error('Family snapshot error:', err)
+      );
+
+      // Madplan
+      onSnapshot(
+        collection(db, 'artifacts', appId, 'public', 'data', 'meal_plans'),
+        (snap) => {
+          const next = {};
+          snap.forEach((d) => { next[d.id] = d.data(); });
+          mealPlansMap = next;
+          saveLocalMeals();
+          renderMadplan();
+        },
+        (err) => console.error('Meals snapshot error:', err)
+      );
+
+      // Fryser
+      onSnapshot(
+        collection(db, 'artifacts', appId, 'public', 'data', 'freezer_items'),
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          freezerItems = list;
+          saveLocalFreezer();
+          renderFreezer();
+        },
+        (err) => console.error('Freezer snapshot error:', err)
+      );
+    }
+
+    // ==========================================
+    // DATA MUTATIONS
+    // ==========================================
+    async function createUserRecord(name, email, password) {
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = name.trim();
+      const passwordHash = await hashPassword(password);
+      // Ingen bliver automatisk administrator – role sættes kun til 'admin' hvis e-mail matcher ADMIN_EMAIL
+      const role = isAdminUser({ email: cleanEmail }) ? 'admin' : 'member';
+      const payload = {
+        name: cleanName,
+        email: cleanEmail,
+        passwordHash,
+        role,
+        createdAt: Date.now(),
+      };
+
+      if (isFirebaseReady && fbUser) {
+        const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'app_users'), payload);
+        return { id: ref.id, ...payload };
+      }
+
+      const newUser = { id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...payload };
+      users.push(newUser);
+      saveLocalUsers();
+      return newUser;
+    }
+
+    async function deleteUserRecord(userId) {
+      users = users.filter((u) => u.id !== userId);
+      saveLocalUsers();
+      renderFamily();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_users', userId));
+        } catch (err) {
+          console.error('Delete user error:', err);
+        }
+      }
+      showToast('Bruger slettet');
+    }
+
+    async function saveFamilyMembers(updated) {
+      if (!isAdminUser(currentUser)) return;
+      familyMembers = updated;
+      saveLocalFamily();
+      renderMadplan();
+      renderFamily();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'family_settings', 'profile'),
+            { members: updated, updatedAt: Date.now() },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error('Save family error:', err);
+        }
+      }
+      showToast('Familie opdateret');
+    }
+
+    async function saveDayMeal(weekId, dayKey, data) {
+      if (!mealPlansMap[weekId]) mealPlansMap[weekId] = {};
+      const existing = mealPlansMap[weekId][dayKey] || {};
+      mealPlansMap[weekId][dayKey] = {
+        ...existing,
+        dish: data.dish,
+        link: data.link,
+        note: data.note,
+        ratings: existing.ratings || {},
+      };
+      saveLocalMeals();
+      renderMadplan();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'meal_plans', weekId),
+            { [dayKey]: mealPlansMap[weekId][dayKey] },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error('Save meal error:', err);
+        }
+      }
+    }
+
+    async function toggleMemberRating(weekId, dayKey, memberId, ratingValue) {
+      if (!mealPlansMap[weekId]) mealPlansMap[weekId] = {};
+      if (!mealPlansMap[weekId][dayKey]) {
+        mealPlansMap[weekId][dayKey] = { dish: '', link: '', note: '', ratings: {} };
+      }
+      const dayMeal = mealPlansMap[weekId][dayKey];
+      if (!dayMeal.ratings) dayMeal.ratings = {};
+
+      if (dayMeal.ratings[memberId] === ratingValue) {
+        delete dayMeal.ratings[memberId];
+      } else {
+        dayMeal.ratings[memberId] = ratingValue;
+      }
+      saveLocalMeals();
+      renderMadplan();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'meal_plans', weekId),
+            { [dayKey]: dayMeal },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error('Save rating error:', err);
+        }
+      }
+    }
+
+    async function saveFreezerItem(itemId, data) {
+      if (itemId) {
+        const idx = freezerItems.findIndex((i) => i.id === itemId);
+        if (idx !== -1) freezerItems[idx] = { ...freezerItems[idx], ...data };
+        saveLocalFreezer();
+        renderFreezer();
+
+        if (isFirebaseReady && fbUser) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'freezer_items', itemId), data);
+          } catch (err) {
+            console.error('Update freezer error:', err);
+          }
+        }
+        showToast('Vare opdateret');
+      } else {
+        const payload = { ...data, createdAt: Date.now() };
+        if (isFirebaseReady && fbUser) {
+          try {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'freezer_items'), payload);
+          } catch (err) {
+            console.error('Add freezer error:', err);
+          }
+        } else {
+          freezerItems.unshift({ id: 'f_' + Date.now(), ...payload });
+          saveLocalFreezer();
+          renderFreezer();
+        }
+        showToast('Vare tilføjet');
+      }
+    }
+
+    async function adjustFreezerQty(itemId, delta) {
+      const item = freezerItems.find((i) => i.id === itemId);
+      if (!item) return;
+      const nextQty = Math.max(0, (Number(item.qty) || 0) + delta);
+
+      if (nextQty === 0) {
+        openConfirm('Alt er spist?', `Vil du fjerne "${item.name}" fra fryseren?`, () => deleteFreezerItem(itemId));
+        return;
+      }
+
+      item.qty = nextQty;
+      saveLocalFreezer();
+      renderFreezer();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'freezer_items', itemId), { qty: nextQty });
+        } catch (err) {
+          console.error('Adjust qty error:', err);
+        }
+      }
+    }
+
+    async function deleteFreezerItem(itemId) {
+      freezerItems = freezerItems.filter((i) => i.id !== itemId);
+      saveLocalFreezer();
+      renderFreezer();
+
+      if (isFirebaseReady && fbUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'freezer_items', itemId));
+        } catch (err) {
+          console.error('Delete freezer error:', err);
+        }
+      }
+      showToast('Fjernet fra fryseren');
+    }
+
+    // ==========================================
+    // RENDER: AUTH / TOPBAR / FANER
+    // ==========================================
+    function renderAuthOrApp() {
+      const authScreen = document.getElementById('auth-screen');
+      const appShell = document.getElementById('app-shell');
+
+      if (!currentUser) {
+        authScreen.classList.remove('hidden');
+        appShell.classList.add('hidden');
+
+        const isFirstUser = users.length === 0;
+        document.getElementById('auth-heading').textContent = isFirstUser ? 'Opret bruger' : 'Login';
+        document.getElementById('auth-submit-btn').textContent = isFirstUser ? 'Opret bruger' : 'Login';
+
+        const nameGroup = document.getElementById('auth-name-group');
+        const nameInput = document.getElementById('auth-name');
+        nameGroup.classList.toggle('hidden', !isFirstUser);
+        nameInput.required = isFirstUser;
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      document.getElementById('topbar-user-name').textContent = currentUser.name || currentUser.email;
+      document.getElementById('topbar-admin-badge').classList.toggle('hidden', !isAdminUser(currentUser));
+
+      renderMadplan();
+      renderFreezer();
+      renderFamily();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['madplan', 'fryser', 'familie'].forEach((t) => {
+        const isActive = t === tab;
+        document.getElementById(`view-${t}`).classList.toggle('hidden', !isActive);
+
+        const deskBtn = document.getElementById(`tab-${t}`);
+        deskBtn.className = isActive
+          ? 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-sage-700 shadow-sm'
+          : 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-stone-600 hover:text-stone-900';
+
+        const mobBtn = document.getElementById(`nav-${t}`);
+        mobBtn.className = isActive
+          ? 'relative flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-2xl text-sage-600 bg-sage-50 font-bold transition-all active:scale-95'
+          : 'relative flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-2xl text-stone-500 font-medium transition-all active:scale-95';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // RENDER: MADPLAN
+    // ==========================================
+    function renderMadplan() {
+      const monday = getMondayOfWeek(weekOffset);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const { weekNumber, weekId } = getISOWeekInfo(monday);
+      const today = new Date();
+
+      document.getElementById('week-title').textContent = `Uge ${weekNumber}${weekOffset === 0 ? ' (Denne uge)' : ''}`;
+      document.getElementById('week-dates').textContent = `${formatShortDate(monday)} – ${formatShortDate(sunday)}`;
+
+      const weekData = mealPlansMap[weekId] || {};
+      const container = document.getElementById('days-container');
+      container.innerHTML = '';
+
+      DAYS.forEach((day, idx) => {
+        const dayDate = new Date(monday);
+        dayDate.setDate(monday.getDate() + idx);
+        const isToday = isSameDay(dayDate, today);
+        const meal = weekData[day.key] || { dish: '', link: '', note: '', ratings: {} };
+        const ratings = meal.ratings || {};
+        const hasDish = Boolean(meal.dish && meal.dish.trim());
+        const safeUrl = formatRecipeUrl(meal.link);
+
+        const ratingsHtml = familyMembers.map((m) => {
+          const val = ratings[m.id];
+          const btnStyle = (type, activeClasses) => val === type
+            ? activeClasses
+            : 'bg-stone-50 border-stone-200 text-stone-400 hover:bg-stone-100';
+
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-appbg border border-stone-200/70">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-base leading-none shrink-0">${escapeHtml(m.emoji)}</span>
+                <span class="text-xs font-semibold text-stone-700 truncate">${escapeHtml(m.name)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  data-action="rate"
+                  data-day="${day.key}"
+                  data-member="${escapeHtml(m.id)}"
+                  data-value="like"
+                  title="Det kan jeg lide"
+                  aria-label="${escapeHtml(m.name)}: Det kan jeg lide"
+                  class="w-9 h-9 rounded-xl border text-base flex items-center justify-center transition-all active:scale-90 ${btnStyle('like', 'bg-emerald-100 border-emerald-400 text-emerald-800 shadow-xs')}"
+                >👍</button>
+                <button
+                  type="button"
+                  data-action="rate"
+                  data-day="${day.key}"
+                  data-member="${escapeHtml(m.id)}"
+                  data-value="try"
+                  title="Det vil jeg gerne smage"
+                  aria-label="${escapeHtml(m.name)}: Det vil jeg gerne smage"
+                  class="w-9 h-9 rounded-xl border text-base flex items-center justify-center transition-all active:scale-90 ${btnStyle('try', 'bg-amber-100 border-amber-400 text-amber-800 shadow-xs')}"
+                >⭐</button>
+                <button
+                  type="button"
+                  data-action="rate"
+                  data-day="${day.key}"
+                  data-member="${escapeHtml(m.id)}"
+                  data-value="dislike"
+                  title="Det kan jeg ikke lide"
+                  aria-label="${escapeHtml(m.name)}: Det kan jeg ikke lide"
+                  class="w-9 h-9 rounded-xl border text-base flex items-center justify-center transition-all active:scale-90 ${btnStyle('dislike', 'bg-rose-100 border-rose-400 text-rose-800 shadow-xs')}"
+                >👎</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const card = document.createElement('article');
+        card.className = `bg-white rounded-3xl p-4 sm:p-5 shadow-sm border transition-all ${
+          isToday ? 'border-sage-500 ring-2 ring-sage-500/15' : 'border-stone-200/80'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-wide ${isToday ? 'text-sage-600' : 'text-stone-500'}">${day.label}</span>
+                <span class="text-xs text-stone-400">${formatShortDate(dayDate)}</span>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 text-[10px] font-bold">I dag</span>' : ''}
+              </div>
+
+              ${hasDish
+                ? `<h3 class="text-base sm:text-lg font-bold text-stone-800 mt-1 break-words">${escapeHtml(meal.dish)}</h3>`
+                : `<button type="button" data-action="edit-day" data-day="${day.key}" class="mt-1 text-sm text-stone-400 hover:text-sage-600 italic">+ Tilføj ret til ${day.label.toLowerCase()}...</button>`
+              }
+
+              ${meal.note ? `<p class="text-xs sm:text-sm text-stone-600 mt-1 bg-appbg px-3 py-1.5 rounded-xl inline-block">${escapeHtml(meal.note)}</p>` : ''}
+
+              ${safeUrl ? `
+                <div class="mt-2">
+                  <a
+                    href="${escapeHtml(safeUrl)}"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 font-semibold text-xs transition-colors"
+                  >
+                    <span>📖</span><span>Åbn opskrift</span>
+                  </a>
+                </div>
+              ` : ''}
+            </div>
+
+            <button
+              type="button"
+              data-action="edit-day"
+              data-day="${day.key}"
+              class="shrink-0 px-3 py-2 min-h-[38px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors active:scale-95"
+            >
+              ✏️ Rediger
+            </button>
+          </div>
+
+          <div class="mt-3.5 pt-3 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${ratingsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // RENDER: FRYSER
+    // ==========================================
+    function renderFreezer() {
+      const totalCount = freezerItems.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+      const kitchenCount = freezerItems.filter((i) => (i.location || 'kitchen') === 'kitchen').reduce((s, i) => s + (Number(i.qty) || 1), 0);
+      const garageCount = freezerItems.filter((i) => i.location === 'garage').reduce((s, i) => s + (Number(i.qty) || 1), 0);
+
+      document.getElementById('freezer-badge').textContent = totalCount;
+      const mobBadge = document.getElementById('freezer-badge-mobile');
+      mobBadge.textContent = totalCount;
+      mobBadge.classList.toggle('hidden', totalCount === 0);
+
+      const counts = { all: totalCount, kitchen: kitchenCount, garage: garageCount };
+      document.getElementById('freezer-location-tabs').innerHTML = FREEZER_LOCATIONS.map((loc) => {
+        const active = selectedLocation === loc.id;
+        return `
+          <button
+            type="button"
+            data-location="${loc.id}"
+            class="flex items-center justify-center gap-1 py-2.5 px-1.5 min-h-[42px] rounded-xl text-xs font-semibold transition-all active:scale-95 ${
+              active ? 'bg-white text-sage-700 shadow-xs' : 'text-stone-600 hover:text-stone-900'
+            }"
+          >
+            ${loc.icon ? `<span>${loc.icon}</span>` : ''}
+            <span class="truncate">${loc.label}</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full font-bold ${active ? 'bg-sage-100 text-sage-700' : 'bg-stone-200 text-stone-600'}">${counts[loc.id]}</span>
+          </button>
+        `;
+      }).join('');
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = freezerItems.filter((item) => {
+        const loc = item.location || 'kitchen';
+        const matchLoc = selectedLocation === 'all' || loc === selectedLocation;
+        const matchQ = !q ||
+          (item.name && item.name.toLowerCase().includes(q)) ||
+          (item.category && item.category.toLowerCase().includes(q)) ||
+          (item.note && item.note.toLowerCase().includes(q));
+        return matchLoc && matchQ;
+      });
+
+      const listEl = document.getElementById('freezer-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-stone-200/80 space-y-1.5">
+            <div class="text-3xl">❄️</div>
+            <p class="text-sm font-bold text-stone-700">Ingen varer her endnu</p>
+            <p class="text-xs text-stone-500">Tryk på "+ Tilføj vare" for at lægge mad i fryseren.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const isGarage = item.location === 'garage';
+        const locLabel = isGarage ? '🚗 Garagefryser' : '🏠 Køkkenfryser';
+        const locClass = isGarage ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        const catIcon = CATEGORY_ICONS[item.category] || '📦';
+        let dateStr = '';
+        if (item.date) {
+          const d = new Date(item.date + 'T00:00:00');
+          if (!isNaN(d.getTime())) dateStr = d.toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        return `
+          <article class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${locClass}">${locLabel}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600">${catIcon} ${escapeHtml(item.category || 'Andet')}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="edit-freezer" data-id="${escapeHtml(item.id)}" aria-label="Rediger" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700">✏️</button>
+                  <button type="button" data-action="delete-freezer" data-id="${escapeHtml(item.id)}" aria-label="Slet" class="p-1.5 rounded-lg text-stone-400 hover:bg-rose-50 hover:text-rose-600">🗑️</button>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-stone-800 break-words">${escapeHtml(item.name)}</h3>
+                ${dateStr ? `<p class="text-xs text-stone-400 mt-0.5">Indfrosset: ${escapeHtml(dateStr)}</p>` : ''}
+              </div>
+              ${item.note ? `<p class="text-xs text-stone-600 bg-appbg px-3 py-1.5 rounded-xl">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+
+            <div class="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 flex-wrap">
+              <div class="inline-flex items-center gap-1 bg-stone-100 rounded-2xl p-1">
+                <button type="button" data-action="qty-minus" data-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-xl bg-white hover:bg-stone-200 text-stone-700 font-bold text-base flex items-center justify-center active:scale-95">−</button>
+                <span class="px-2 text-xs font-bold text-stone-800 min-w-[3.2rem] text-center">${escapeHtml(item.qty)} ${escapeHtml(item.unit || '')}</span>
+                <button type="button" data-action="qty-plus" data-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-xl bg-white hover:bg-stone-200 text-stone-700 font-bold text-base flex items-center justify-center active:scale-95">+</button>
+              </div>
+              <button
+                type="button"
+                data-action="to-mealplan"
+                data-id="${escapeHtml(item.id)}"
+                class="px-3 py-2 rounded-2xl bg-sage-50 hover:bg-sage-100 text-sage-700 font-semibold text-xs active:scale-95"
+              >
+                📅 Sæt på madplan
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // RENDER: FAMILIE
+    // ==========================================
+    function renderFamily() {
+      const admin = isAdminUser(currentUser);
+
+      document.getElementById('family-overview').innerHTML = familyMembers.map((m) => `
+        <div class="p-3 rounded-2xl bg-appbg border border-stone-200/70 text-center space-y-1">
+          <div class="text-2xl">${escapeHtml(m.emoji)}</div>
+          <div class="text-sm font-bold text-stone-800 truncate">${escapeHtml(m.name)}</div>
+          <div class="text-[11px] text-stone-500">${escapeHtml(m.role)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('form-family-admin').classList.toggle('hidden', !admin);
+      document.getElementById('family-admin-users').classList.toggle('hidden', !admin);
+      document.getElementById('family-non-admin-note').classList.toggle('hidden', admin);
+
+      if (!admin) return;
+
+      document.getElementById('family-admin-inputs').innerHTML = familyMembers.map((m, i) => `
+        <div class="p-3 rounded-2xl bg-appbg border border-stone-200 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">${escapeHtml(m.role)} ${i < 2 ? i + 1 : i - 1}</div>
+          <div class="flex items-center gap-2">
+            <select data-family-emoji="${escapeHtml(m.id)}" class="px-2.5 py-2.5 min-h-[42px] rounded-xl bg-white border border-stone-200 text-lg">
+              ${EMOJI_CHOICES.map((em) => `<option value="${em}" ${em === m.emoji ? 'selected' : ''}>${em}</option>`).join('')}
+            </select>
+            <input
+              type="text"
+              data-family-name="${escapeHtml(m.id)}"
+              value="${escapeHtml(m.name)}"
+              required
+              class="flex-1 px-3 py-2.5 min-h-[42px] rounded-xl bg-white border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500"
+            />
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('users-list').innerHTML = users.map((u) => {
+        const isSelf = currentUser && u.email.toLowerCase() === currentUser.email.toLowerCase();
+        const isUAdmin = isAdminUser(u);
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-appbg border border-stone-200/70">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-stone-800 truncate">${escapeHtml(u.name || u.email)}</span>
+                ${isUAdmin ? '<span class="px-1.5 py-0.5 rounded-md bg-sage-500 text-white text-[10px] font-bold">Admin</span>' : ''}
+              </div>
+              <div class="text-xs text-stone-500 truncate">${escapeHtml(u.email)}</div>
+            </div>
+            ${isSelf
+              ? '<span class="text-xs text-stone-400 font-medium px-2">Dig</span>'
+              : `<button type="button" data-action="delete-user" data-id="${escapeHtml(u.id)}" data-name="${escapeHtml(u.name || u.email)}" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Slet</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      const isFirstUser = users.length === 0;
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+
+      if (!email || password.length < 4) {
+        errEl.textContent = 'Indtast en gyldig e-mail og et kodeord på mindst 4 tegn.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (isFirstUser) {
+        if (!name) {
+          errEl.textContent = 'Indtast dit navn.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        try {
+          const created = await createUserRecord(name, email, password);
+          currentUser = created;
+          saveSession(created);
+          document.getElementById('auth-form').reset();
+          activeTab = 'madplan';
+          renderAuthOrApp();
+          switchTab('madplan');
+        } catch (err) {
+          console.error('Create user error:', err);
+          errEl.textContent = 'Kunne ikke oprette bruger. Prøv igen.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const found = users.find((u) => u.email.toLowerCase() === email);
+      const hashed = await hashPassword(password);
+      if (!found || found.passwordHash !== hashed) {
+        errEl.textContent = 'Forkert e-mail eller kodeord.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = found;
+      saveSession(found);
+      document.getElementById('auth-form').reset();
+      activeTab = 'madplan';
+      renderAuthOrApp();
+      switchTab('madplan');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      currentUser = null;
+      saveSession(null);
+      renderAuthOrApp();
+    });
+
+    // Faner
+    document.getElementById('tab-madplan').addEventListener('click', () => switchTab('madplan'));
+    document.getElementById('tab-fryser').addEventListener('click', () => switchTab('fryser'));
+    document.getElementById('tab-familie').addEventListener('click', () => switchTab('familie'));
+    document.getElementById('nav-madplan').addEventListener('click', () => switchTab('madplan'));
+    document.getElementById('nav-fryser').addEventListener('click', () => switchTab('fryser'));
+    document.getElementById('nav-familie').addEventListener('click', () => switchTab('familie'));
+
+    // Ugeskift
+    document.getElementById('btn-prev-week').addEventListener('click', () => { weekOffset--; renderMadplan(); });
+    document.getElementById('btn-next-week').addEventListener('click', () => { weekOffset++; renderMadplan(); });
+    document.getElementById('btn-current-week').addEventListener('click', () => { weekOffset = 0; renderMadplan(); });
+
+    // Luk modaler
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+    ['modal-edit-day', 'modal-freezer-item', 'modal-to-mealplan', 'modal-confirm'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Bekræft sletning
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+      confirmCallback = null;
+      closeModal('modal-confirm');
+    });
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+      closeModal('modal-confirm');
+    });
+
+    // Madplan klik (rediger dag & ét-tryks bedømmelse)
+    document.getElementById('days-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const dayKey = btn.getAttribute('data-day');
+      const { weekId, weekNumber } = getISOWeekInfo(getMondayOfWeek(weekOffset));
+
+      if (action === 'edit-day') {
+        const dayObj = DAYS.find((d) => d.key === dayKey);
+        const meal = (mealPlansMap[weekId] && mealPlansMap[weekId][dayKey]) || {};
+        document.getElementById('edit-day-key').value = dayKey;
+        document.getElementById('edit-day-title').textContent = dayObj.label;
+        document.getElementById('edit-day-subtitle').textContent = `Uge ${weekNumber}`;
+        document.getElementById('edit-dish-name').value = meal.dish || '';
+        document.getElementById('edit-dish-link').value = meal.link || '';
+        document.getElementById('edit-dish-note').value = meal.note || '';
+        openModal('modal-edit-day');
+        setTimeout(() => document.getElementById('edit-dish-name').focus(), 80);
+      } else if (action === 'rate') {
+        const memberId = btn.getAttribute('data-member');
+        const value = btn.getAttribute('data-value');
+        toggleMemberRating(weekId, dayKey, memberId, value);
+      }
+    });
+
+    document.getElementById('form-edit-day').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dayKey = document.getElementById('edit-day-key').value;
+      const dish = document.getElementById('edit-dish-name').value.trim();
+      const link = document.getElementById('edit-dish-link').value.trim();
+      const note = document.getElementById('edit-dish-note').value.trim();
+      const { weekId } = getISOWeekInfo(getMondayOfWeek(weekOffset));
+      await saveDayMeal(weekId, dayKey, { dish, link, note });
+      closeModal('modal-edit-day');
+      showToast('Madplan gemt');
+    });
+
+    // Fryser filter, søgning og tilføj
+    document.getElementById('freezer-location-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-location]');
+      if (!btn) return;
+      selectedLocation = btn.getAttribute('data-location');
+      renderFreezer();
+    });
+
+    document.getElementById('freezer-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderFreezer();
+    });
+
+    document.getElementById('btn-add-freezer').addEventListener('click', () => {
+      document.getElementById('freezer-modal-title').textContent = 'Tilføj vare';
+      document.getElementById('freezer-item-id').value = '';
+      document.getElementById('freezer-name').value = '';
+      document.getElementById('freezer-location').value = selectedLocation === 'garage' ? 'garage' : 'kitchen';
+      document.getElementById('freezer-category').value = 'Rester & Færdigretter';
+      document.getElementById('freezer-qty').value = '1';
+      document.getElementById('freezer-unit').value = 'stk';
+      document.getElementById('freezer-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('freezer-note').value = '';
+      openModal('modal-freezer-item');
+      setTimeout(() => document.getElementById('freezer-name').focus(), 80);
+    });
+
+    document.getElementById('form-freezer-item').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('freezer-item-id').value;
+      const name = document.getElementById('freezer-name').value.trim();
+      if (!name) return;
+      await saveFreezerItem(id, {
+        name,
+        location: document.getElementById('freezer-location').value || 'kitchen',
+        category: document.getElementById('freezer-category').value,
+        qty: Math.max(1, parseInt(document.getElementById('freezer-qty').value, 10) || 1),
+        unit: document.getElementById('freezer-unit').value.trim(),
+        date: document.getElementById('freezer-date').value,
+        note: document.getElementById('freezer-note').value.trim(),
+      });
+      closeModal('modal-freezer-item');
+    });
+
+    document.getElementById('freezer-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const item = freezerItems.find((i) => i.id === id);
+      if (!item) return;
+
+      if (action === 'qty-plus') adjustFreezerQty(id, 1);
+      else if (action === 'qty-minus') adjustFreezerQty(id, -1);
+      else if (action === 'delete-freezer') {
+        openConfirm('Slet vare?', `Vil du fjerne "${item.name}" fra fryseren?`, () => deleteFreezerItem(id));
+      } else if (action === 'edit-freezer') {
+        document.getElementById('freezer-modal-title').textContent = 'Rediger vare';
+        document.getElementById('freezer-item-id').value = item.id;
+        document.getElementById('freezer-name').value = item.name || '';
+        document.getElementById('freezer-location').value = item.location || 'kitchen';
+        document.getElementById('freezer-category').value = item.category || 'Andet';
+        document.getElementById('freezer-qty').value = item.qty || 1;
+        document.getElementById('freezer-unit').value = item.unit || '';
+        document.getElementById('freezer-date').value = item.date || '';
+        document.getElementById('freezer-note').value = item.note || '';
+        openModal('modal-freezer-item');
+      } else if (action === 'to-mealplan') {
+        toMealPlanItem = item;
+        const { weekNumber, weekId } = getISOWeekInfo(getMondayOfWeek(weekOffset));
+        const weekData = mealPlansMap[weekId] || {};
+        document.getElementById('to-mealplan-item-name').textContent = item.name;
+        document.getElementById('to-mealplan-week-label').textContent = `Vælg dag i uge ${weekNumber}`;
+        document.getElementById('to-mealplan-days').innerHTML = DAYS.map((d) => {
+          const existingDish = weekData[d.key]?.dish;
+          return `
+            <button
+              type="button"
+              data-pick-day="${d.key}"
+              class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-stone-50 hover:bg-sage-50 border border-stone-200 hover:border-sage-500 text-left transition-all active:scale-95"
+            >
+              <span class="font-bold text-sm text-stone-800">${d.label}</span>
+              <span class="text-xs text-stone-400 truncate max-w-[160px]">${existingDish ? escapeHtml(existingDish) : 'Ledig'}</span>
+            </button>
+          `;
+        }).join('');
+        openModal('modal-to-mealplan');
+      }
+    });
+
+    document.getElementById('to-mealplan-days').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-pick-day]');
+      if (!btn || !toMealPlanItem) return;
+      const dayKey = btn.getAttribute('data-pick-day');
+      const { weekId } = getISOWeekInfo(getMondayOfWeek(weekOffset));
+      const existing = (mealPlansMap[weekId] && mealPlansMap[weekId][dayKey]) || {};
+      const fromText = toMealPlanItem.location === 'garage' ? 'Fra garagefryser' : 'Fra køkkenfryser';
+
+      await saveDayMeal(weekId, dayKey, {
+        dish: toMealPlanItem.name,
+        link: existing.link || '',
+        note: existing.note || fromText,
+      });
+
+      const dayLabel = DAYS.find((d) => d.key === dayKey)?.label || '';
+      closeModal('modal-to-mealplan');
+      showToast(`"${toMealPlanItem.name}" sat på ${dayLabel}`);
+      switchTab('madplan');
+    });
+
+    // Familie (kun administrator)
+    document.getElementById('form-family-admin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdminUser(currentUser)) return;
+      const updated = familyMembers.map((m) => {
+        const nameEl = document.querySelector(`[data-family-name="${m.id}"]`);
+        const emojiEl = document.querySelector(`[data-family-emoji="${m.id}"]`);
+        return {
+          ...m,
+          name: (nameEl?.value || m.name).trim() || m.name,
+          emoji: emojiEl?.value || m.emoji,
+        };
+      });
+      await saveFamilyMembers(updated);
+    });
+
+    document.getElementById('form-create-user').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdminUser(currentUser)) return;
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-user-password').value;
+
+      if (!name || !email || password.length < 4) return;
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        showToast('Denne e-mail findes allerede');
+        return;
+      }
+
+      await createUserRecord(name, email, password);
+      document.getElementById('form-create-user').reset();
+      renderFamily();
+      showToast('Nyt login oprettet');
+    });
+
+    document.getElementById('users-list').addEventListener('click', (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const btn = e.target.closest('button[data-action="delete-user"]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const name = btn.getAttribute('data-name');
+      openConfirm('Slet bruger?', `Vil du slette login for "${name}"?`, () => deleteUserRecord(id));
+    });
+
+    // Sikker Service Worker-registrering
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    initDataLayer();
+  </script>
+</body>
+</html>
