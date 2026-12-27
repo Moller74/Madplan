@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vores Madplan</title>
+  <meta name="description" content="Familiens fælles madplan med opskriftslinks samt køkken- og garagefryser.">
+  <meta name="theme-color" content="#4f6f52">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Madplan">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+
+  <style>
+    :root {
+      --primary: #4f6f52;
+      --primary-dark: #3d5840;
+      --primary-soft: #eaf1ea;
+      --bg: #f4f6f2;
+      --surface: #ffffff;
+      --surface-muted: #f8f9f7;
+      --border: #dfe4db;
+      --text: #1f2920;
+      --text-muted: #5a665b;
+      --like-bg: #e7f4ea;
+      --like-text: #275933;
+      --like-border: #9fd0aa;
+      --want-bg: #fdf4e1;
+      --want-text: #85560e;
+      --want-border: #ecc87a;
+      --dislike-bg: #fceaea;
+      --dislike-text: #8f2a2a;
+      --dislike-border: #e3a7a7;
+      --kitchen-bg: #ebf3f8;
+      --kitchen-text: #265471;
+      --garage-bg: #f4efe4;
+      --garage-text: #6a522c;
+      --danger: #b43c3c;
+      --danger-soft: #fceaea;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(31, 41, 32, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---------- Loading / Setup / Auth Screens ---------- */
+    .center-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 22px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(79, 111, 82, 0.25);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .auth-header h1 {
+      margin: 0 0 4px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .auth-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 111, 82, 0.16);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 13px;
+      min-height: 34px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 4px;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .auth-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .alert-error {
+      background: var(--dislike-bg);
+      color: var(--dislike-text);
+      border: 1px solid var(--dislike-border);
+    }
+
+    .alert-info {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #c7d9c8;
+    }
+
+    .alert-warn {
+      background: var(--want-bg);
+      color: var(--want-text);
+      border: 1px solid var(--want-border);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    code.inline {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* ---------- App Shell ---------- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+
+    .app-header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-admin {
+      background: var(--want-bg);
+      color: var(--want-text);
+    }
+
+    .pill-today {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .pill-kitchen {
+      background: var(--kitchen-bg);
+      color: var(--kitchen-text);
+    }
+
+    .pill-garage {
+      background: var(--garage-bg);
+      color: var(--garage-text);
+    }
+
+    .pill-cat {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3d9a50;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Navigation Tabs */
+    .nav-desktop {
+      display: none;
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      gap: 8px;
+    }
+
+    .nav-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-btn .ico {
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .nav-desktop .nav-btn {
+      flex-direction: row;
+      padding: 9px 16px;
+      font-size: 14px;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .nav-desktop .nav-btn.active {
+      border-color: #c7d9c8;
+    }
+
+    .app-main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 14px calc(88px + var(--safe-bottom));
+    }
+
+    @media (min-width: 720px) {
+      .nav-desktop { display: flex; }
+      .nav-bottom { display: none; }
+      .app-main { padding-bottom: 36px; }
+    }
+
+    /* ---------- Week Bar ---------- */
+    .week-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+    }
+
+    .week-info {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .week-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .week-range {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Day Cards ---------- */
+    .day-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .day-card {
+      padding: 14px 15px;
+    }
+
+    .day-card.today {
+      border-color: var(--primary);
+      box-shadow: 0 2px 14px rgba(79, 111, 82, 0.14);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .day-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .day-date {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .dish-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+      word-break: break-word;
+    }
+
+    .dish-empty {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-style: italic;
+      margin: 4px 0 6px;
+    }
+
+    .dish-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .recipe-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      margin: 2px 0 4px;
+    }
+
+    .recipe-link:hover {
+      background: #dce8dd;
+    }
+
+    .ratings-grid {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 560px) {
+      .ratings-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px;
+      }
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      background: var(--surface-muted);
+      border-radius: 10px;
+    }
+
+    .member-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rate-btns {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rate-btn {
+      width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      opacity: 0.68;
+    }
+
+    .rate-btn:hover {
+      opacity: 1;
+    }
+
+    .rate-btn.active {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .rate-btn.active-like {
+      background: var(--like-bg);
+      border-color: var(--like-border);
+      box-shadow: inset 0 0 0 1px var(--like-border);
+    }
+
+    .rate-btn.active-want {
+      background: var(--want-bg);
+      border-color: var(--want-border);
+      box-shadow: inset 0 0 0 1px var(--want-border);
+    }
+
+    .rate-btn.active-dislike {
+      background: var(--dislike-bg);
+      border-color: var(--dislike-border);
+      box-shadow: inset 0 0 0 1px var(--dislike-border);
+    }
+
+    /* ---------- Freezer ---------- */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .seg-count {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar .search-wrap {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .freezer-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .freezer-card {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .freezer-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .freezer-name {
+      margin: 0 0 5px;
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .freezer-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .qty-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    .qty-val {
+      min-width: 34px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 0 4px;
+    }
+
+    .freezer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .big-ico {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    /* ---------- Family / Admin ---------- */
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .member-edit-row {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .member-view-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .member-view-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-row:last-child {
+      border-bottom: none;
+    }
+
+    .user-info {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .user-email {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    /* ---------- Modals ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 28, 21, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px 18px calc(18px + var(--safe-bottom));
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .icon-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #1f2920;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .radio-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .radio-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      background: var(--surface-muted);
+      cursor: pointer;
+    }
+
+    .radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .setup-list {
+      text-align: left;
+      font-size: 13.5px;
+      padding-left: 18px;
+      margin: 12px 0;
+      color: var(--text-muted);
+    }
+
+    .setup-list li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="view-loading" class="center-screen">
+    <div style="text-align:center;">
+      <div class="spinner"></div>
+      <div style="font-size:14px;color:var(--text-muted);">Indlæser Vores Madplan...</div>
+    </div>
+  </div>
+
+  <!-- Firebase ikke sat op endnu -->
+  <div id="view-setup" class="center-screen hidden">
+    <div class="card auth-card">
+      <div class="auth-header">
+        <div class="brand-mark">🍽️</div>
+        <h1>Indsæt dine Firebase-nøgler</h1>
+        <p>Appen er klar til synkronisering mellem telefon og PC.</p>
+      </div>
+      <div class="alert alert-warn">
+        Åbn <code class="inline">index.html</code> i en teksteditor og udfyld <code class="inline">ADMIN_EMAIL</code> samt <code class="inline">firebaseConfig</code> øverst i <code class="inline">&lt;script type="module"&gt;</code>.
+      </div>
+      <ol class="setup-list">
+        <li>Opret et projekt i Firebase Console og tilføj en web-app.</li>
+        <li>Slå <strong>Authentication</strong> (E-mail/Adgangskode) og <strong>Cloud Firestore</strong> til.</li>
+        <li>Kopiér værdierne fra din <code class="inline">firebaseConfig</code> ind i <code class="inline">index.html</code>.</li>
+        <li>Skriv din egen e-mail i <code class="inline">ADMIN_EMAIL</code>.</li>
+        <li>Upload <code class="inline">index.html</code> til GitHub igen.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Auth (Opret bruger / Login) -->
+  <div id="view-auth" class="center-screen hidden">
+    <div class="card auth-card">
+      <div class="auth-header">
+        <div class="brand-mark">🍽️</div>
+        <h1 id="auth-title">Opret bruger</h1>
+        <p>Vores Madplan &amp; Fryser</p>
+      </div>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+      <div id="auth-info" class="alert alert-info hidden"></div>
+
+      <form id="auth-form" autocomplete="on">
+        <div class="field" id="field-name">
+          <label for="auth-name">Navn</label>
+          <input class="input" id="auth-name" type="text" placeholder="F.eks. Kim" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="auth-email">E-mail</label>
+          <input class="input" id="auth-email" type="email" placeholder="navn@eksempel.dk" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Kodeord</label>
+          <input class="input" id="auth-password" type="password" placeholder="Mindst 6 tegn" autocomplete="current-password" minlength="6" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="auth-submit">Opret bruger</button>
+      </form>
+
+      <div class="auth-footer">
+        <button type="button" class="link-btn hidden" id="auth-forgot">Glemt kodeord?</button>
+        <button type="button" class="link-btn" id="auth-toggle">Har du allerede en bruger? Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Permission Error View -->
+  <div id="view-denied" class="center-screen hidden">
+    <div class="card auth-card" style="text-align:center;">
+      <div class="brand-mark" style="background:var(--danger);">🔒</div>
+      <h1 style="margin:0 0 6px;font-size:20px;">Ingen adgang til databasen</h1>
+      <p id="denied-msg" style="color:var(--text-muted);font-size:14px;margin:0 0 18px;"></p>
+      <button class="btn btn-secondary btn-block" id="btn-denied-logout">Log ud</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="view-app" class="hidden">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand-row">
+          <div class="brand-mini">🍽️</div>
+          <div style="min-width:0;">
+            <div class="brand-title">Vores Madplan</div>
+            <div class="brand-sub">
+              <span class="sync-dot" title="Synkroniseret med skyen"></span>
+              <span id="header-user-name">Logget ind</span>
+              <span id="header-admin-pill" class="pill pill-admin hidden">👑 Admin</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-logout">Log ud</button>
+      </div>
+    </header>
+
+    <nav class="nav-desktop" aria-label="Hovedmenu">
+      <button class="nav-btn active" data-tab="plan"><span class="ico">📅</span><span>Madplan</span></button>
+      <button class="nav-btn" data-tab="freezer"><span class="ico">❄️</span><span>Fryser</span></button>
+      <button class="nav-btn" data-tab="family"><span class="ico">👨‍👩‍👧‍👦</span><span>Familie</span></button>
+    </nav>
+
+    <main class="app-main">
+      <!-- TAB: Madplan -->
+      <section id="tab-plan">
+        <div class="card week-bar">
+          <button class="btn btn-secondary btn-sm" id="btn-prev-week" aria-label="Forrige uge">←</button>
+          <div class="week-info">
+            <div class="week-title" id="week-title">Uge --</div>
+            <div class="week-range" id="week-range"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-soft btn-sm hidden" id="btn-this-week">I dag</button>
+            <button class="btn btn-secondary btn-sm" id="btn-next-week" aria-label="Næste uge">→</button>
+          </div>
+        </div>
+        <div id="day-list" class="day-list"></div>
+      </section>
+
+      <!-- TAB: Fryser -->
+      <section id="tab-freezer" class="hidden">
+        <div class="seg-tabs" role="tablist" aria-label="Vælg fryser">
+          <button class="seg-btn active" data-freezer-filter="all">
+            <span>❄️ Alle</span>
+            <span class="seg-count" id="count-all">0 varer</span>
+          </button>
+          <button class="seg-btn" data-freezer-filter="kitchen">
+            <span>🏠 Køkken</span>
+            <span class="seg-count" id="count-kitchen">0 varer</span>
+          </button>
+          <button class="seg-btn" data-freezer-filter="garage">
+            <span>🚗 Garage</span>
+            <span class="seg-count" id="count-garage">0 varer</span>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input class="input" id="freezer-search" type="search" placeholder="Søg i fryserne...">
+          </div>
+          <button class="btn btn-primary" id="btn-add-freezer">+ Tilføj vare</button>
+        </div>
+
+        <div id="freezer-list" class="freezer-list"></div>
+      </section>
+
+      <!-- TAB: Familie -->
+      <section id="tab-family" class="hidden">
+        <div class="stack">
+          <div class="card">
+            <h2 class="section-title">Familiemedlemmer</h2>
+            <p class="section-sub" id="family-sub"></p>
+            <div id="family-members-area"></div>
+          </div>
+
+          <div class="card hidden" id="admin-users-card">
+            <h2 class="section-title">Brugere &amp; adgang</h2>
+            <p class="section-sub">Her kan du se familiens oprettede logins og tilføje nye uden at logge dig selv ud.</p>
+            <div id="users-list"></div>
+
+            <form id="admin-add-user-form" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="font-weight:700;font-size:14.5px;margin-bottom:10px;">Opret login til familiemedlem</div>
+              <div id="admin-user-error" class="alert alert-error hidden"></div>
+              <div class="field">
+                <label for="new-user-name">Navn</label>
+                <input class="input" id="new-user-name" type="text" placeholder="F.eks. Signe" required>
+              </div>
+              <div class="field">
+                <label for="new-user-email">E-mail</label>
+                <input class="input" id="new-user-email" type="email" placeholder="signe@eksempel.dk" required>
+              </div>
+              <div class="field">
+                <label for="new-user-password">Midlertidigt kodeord (mindst 6 tegn)</label>
+                <input class="input" id="new-user-password" type="password" minlength="6" required>
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit" id="btn-admin-add-user">Opret login</button>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+                Tip: For at slette selve login-kontoen (e-mail + kodeord) permanent gøres det i Firebase Console under <strong>Authentication</strong>.
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Din konto</h2>
+            <p class="section-sub" id="account-summary" style="margin-bottom:10px;"></p>
+            <div id="admin-hint" class="alert alert-warn hidden" style="margin-bottom:0;">
+              Husk at sætte din egen e-mail i <code class="inline">ADMIN_EMAIL</code> øverst i <code class="inline">index.html</code> for at aktivere administratorrettigheder.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav-bottom" aria-label="Bundnavigation">
+      <button class="nav-btn active" data-tab="plan"><span class="ico">📅</span><span>Madplan</span></button>
+      <button class="nav-btn" data-tab="freezer"><span class="ico">❄️</span><span>Fryser</span></button>
+      <button class="nav-btn" data-tab="family"><span class="ico">👨‍👩‍👧‍👦</span><span>Familie</span></button>
+    </nav>
+  </div>
+
+  <!-- Modal: Rediger dag på madplan -->
+  <div id="modal-meal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-meal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-meal-title">Ret på madplanen</h2>
+        <button class="icon-close" type="button" data-close="modal-meal" aria-label="Luk">×</button>
+      </div>
+      <form id="meal-form">
+        <input type="hidden" id="meal-day-key">
+        <div class="field">
+          <label for="meal-dish">Ret</label>
+          <input class="input" id="meal-dish" type="text" placeholder="F.eks. Lasagne med salat">
+        </div>
+        <div class="field">
+          <label for="meal-url">Link til opskrift (valgfri)</label>
+          <input class="input" id="meal-url" type="text" inputmode="url" placeholder="https://www.valdemarsro.dk/...">
+        </div>
+        <div class="field">
+          <label for="meal-note">Note (valgfri)</label>
+          <textarea class="textarea" id="meal-note" placeholder="F.eks. Husk fløde, eller tag op dagen før"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger hidden" id="btn-meal-clear" style="margin-right:auto;">Ryd dag</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-meal">Annuller</button>
+          <button type="submit" class="btn btn-primary" id="btn-meal-save">Gem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tilføj / Rediger fryservare -->
+  <div id="modal-freezer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-freezer-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-freezer-title">Tilføj vare til fryser</h2>
+        <button class="icon-close" type="button" data-close="modal-freezer" aria-label="Luk">×</button>
+      </div>
+      <form id="freezer-form">
+        <input type="hidden" id="freezer-id">
+        <div class="field">
+          <label>Vælg fryser</label>
+          <div class="radio-pair">
+            <button type="button" class="radio-card selected" data-pick-freezer="kitchen">🏠 Køkkenfryser</button>
+            <button type="button" class="radio-card" data-pick-freezer="garage">🚗 Garagefryser</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="freezer-name">Hvad er det?</label>
+          <input class="input" id="freezer-name" type="text" placeholder="F.eks. Hjemmelavet kødsovs" required>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="freezer-qty">Antal</label>
+            <input class="input" id="freezer-qty" type="number" min="0" step="1" value="1" required>
+          </div>
+          <div class="field">
+            <label for="freezer-unit">Enhed (valgfri)</label>
+            <input class="input" id="freezer-unit" type="text" placeholder="poser, portioner...">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="freezer-category">Kategori</label>
+            <select class="select" id="freezer-category">
+              <option value="Færdigretter">Færdigretter</option>
+              <option value="Kød & fjerkræ">Kød &amp; fjerkræ</option>
+              <option value="Fisk">Fisk</option>
+              <option value="Grøntsager">Grøntsager</option>
+              <option value="Brød & bagværk">Brød &amp; bagværk</option>
+              <option value="Andet">Andet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="freezer-date">Indfrosset dato</label>
+            <input class="input" id="freezer-date" type="date">
+          </div>
+        </div>
+        <div class="field">
+          <label for="freezer-note">Note (valgfri)</label>
+          <input class="input" id="freezer-note" type="text" placeholder="F.eks. Til 4 personer">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modal-freezer">Annuller</button>
+          <button type="submit" class="btn btn-primary" id="btn-freezer-save">Gem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Sæt fryservare på madplan -->
+  <div id="modal-send-plan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-send-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-send-title">Sæt på madplan</h2>
+        <button class="icon-close" type="button" data-close="modal-send-plan" aria-label="Luk">×</button>
+      </div>
+      <form id="send-plan-form">
+        <input type="hidden" id="send-item-id">
+        <p id="send-item-summary" style="margin:0 0 12px;font-size:14px;color:var(--text-muted);"></p>
+        <div class="field">
+          <label for="send-day-select">Vælg dag i <span id="send-week-label"></span></label>
+          <select class="select" id="send-day-select"></select>
+        </div>
+        <div id="send-overwrite-warn" class="alert alert-warn hidden"></div>
+        <label class="check-row">
+          <input type="checkbox" id="send-decrement" checked>
+          <span>Træk 1 fra antallet i fryseren</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modal-send-plan">Annuller</button>
+          <button type="submit" class="btn btn-primary">Sæt på madplan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    /* =========================================================================
+       1) INDSTILLINGER — RET KUN DETTE OMRÅDE
+       ========================================================================= */
+
+    // Skriv din egen e-mailadresse her (med små bogstaver).
+    // Kun denne e-mail er administrator og kan rette i Familie & brugere.
+    const ADMIN_EMAIL = "radiografkim@gmail.com";
+
+    // Indsæt din firebaseConfig fra Firebase Console:
+    // Projektindstillinger -> Dine apps -> Web-app -> SDK setup
+    const firebaseConfig = {
+      apiKey: "AIzaSyBUos-vE5A0PHMyb9-rhdD9ETEzWz6O7n0",
+      authDomain: "madplan-e4946.firebaseapp.com",
+      projectId: "madplan-e4946",
+      storageBucket: "madplan-e4946.firebasestorage.app",
+      messagingSenderId: "214414298455",
+      appId: "1:214414298455:web:b4394d6f67edbe037c0212"
+    };
+
+    /* =========================================================================
+       2) FIREBASE IMPORTS
+       ========================================================================= */
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      setPersistence,
+      browserLocalPersistence,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    /* =========================================================================
+       3) KONSTANTER & STATE
+       ========================================================================= */
+    const DEFAULT_MEMBERS = [
+      { id: "m1", name: "Signe", emoji: "👩" },
+      { id: "m2", name: "Kim", emoji: "👨" },
+      { id: "m3", name: "Lucka", emoji: "👧" },
+      { id: "m4", name: "Villads", emoji: "👦" }
+    ];
+
+    const DAYS = [
+      { key: "mon", label: "Mandag" },
+      { key: "tue", label: "Tirsdag" },
+      { key: "wed", label: "Onsdag" },
+      { key: "thu", label: "Torsdag" },
+      { key: "fri", label: "Fredag" },
+      { key: "sat", label: "Lørdag" },
+      { key: "sun", label: "Søndag" }
+    ];
+
+    const MONTHS_SHORT = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+    const SEEN_LOGIN_KEY = "madplan_seen_login_v1";
+
+    let app, auth, db;
+    let currentUser = null;
+    let currentUserName = "";
+    let pendingSignupName = null;
+    let authMode = localStorage.getItem(SEEN_LOGIN_KEY) === "1" ? "login" : "signup";
+    let activeTab = "plan";
+    let weekOffset = 0;
+    let freezerFilter = "all";
+    let pickedFreezer = "kitchen";
+
+    let familyMembers = DEFAULT_MEMBERS.map((m) => ({ ...m }));
+    let currentWeekData = {}; // { days: { mon: { dish, note, url, ratings: {} } } }
+    let freezerItems = [];
+    let registeredUsers = [];
+
+    let unsubFamily = null;
+    let unsubWeek = null;
+    let unsubFreezer = null;
+    let unsubUsers = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       4) HJÆLPEFUNKTIONER
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+
+    function isConfigComplete() {
+      if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) return false;
+      const values = [firebaseConfig.apiKey, firebaseConfig.authDomain, firebaseConfig.projectId, firebaseConfig.appId];
+      return values.every((v) => typeof v === "string" && v.trim() !== "" && !v.includes("INDSÆT_"));
+    }
+
+    function isAdminConfigured() {
+      const a = (ADMIN_EMAIL || "").trim().toLowerCase();
+      return a.length > 0 && a !== "din-email@eksempel.dk";
+    }
+
+    function isAdminUser(user) {
+      if (!user || !user.email || !isAdminConfigured()) return false;
+      return user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function normalizeUrl(raw) {
+      const val = (raw || "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val)) return val;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(val)) return "https://" + val;
+      return "";
+    }
+
+    function safeDisplayUrl(raw) {
+      try {
+        const u = new URL(raw);
+        if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+      } catch (_) {}
+      return "";
+    }
+
+    function getHostname(raw) {
+      try {
+        return new URL(raw).hostname.replace(/^www\./i, "");
+      } catch (_) {
+        return "Åbn opskrift";
+      }
+    }
+
+    function showView(name) {
+      ["view-loading", "view-setup", "view-auth", "view-denied", "view-app"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== name);
+      });
+    }
+
+    function showToast(msg, ms = 2500) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), ms);
+    }
+
+    function translateFirebaseError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Forkert e-mail eller kodeord.";
+        case "auth/email-already-in-use":
+          return "Denne e-mail har allerede en bruger. Prøv at logge ind i stedet.";
+        case "auth/invalid-email":
+          return "Indtast en gyldig e-mailadresse.";
+        case "auth/weak-password":
+          return "Kodeordet skal være på mindst 6 tegn.";
+        case "auth/too-many-requests":
+          return "For mange forsøg. Vent et øjeblik og prøv igen.";
+        case "auth/network-request-failed":
+          return "Ingen forbindelse til internettet.";
+        case "permission-denied":
+          return "Mangler rettigheder i Firestore. Tjek dine Firestore Security Rules.";
+        default:
+          return err?.message ? `Fejl: ${err.message}` : "Der opstod en uventet fejl.";
+      }
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(date) {
+      return `${date.getDate()}. ${MONTHS_SHORT[date.getMonth()]}`;
+    }
+
+    function formatISODateDK(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return iso;
+      return `${d.getDate()}. ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function getWeekInfo(offset = 0) {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dayOfWeek = (todayMidnight.getDay() + 6) % 7; // Mandag = 0, Søndag = 6
+      const monday = new Date(todayMidnight);
+      monday.setDate(todayMidnight.getDate() - dayOfWeek + offset * 7);
+
+      // ISO 8601 ugenummer (uge 1 indeholder årets første torsdag)
+      const thursday = new Date(monday);
+      thursday.setDate(monday.getDate() + 3);
+      const isoYear = thursday.getFullYear();
+      const jan4 = new Date(isoYear, 0, 4);
+      const jan4Day = (jan4.getDay() + 6) % 7;
+      const firstMonday = new Date(isoYear, 0, 4 - jan4Day);
+      const diffDays = Math.round((monday - firstMonday) / 86400000);
+      const weekNum = Math.floor(diffDays / 7) + 1;
+      const key = `${isoYear}-W${String(weekNum).padStart(2, "0")}`;
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const dates = DAYS.map((d, idx) => {
+        const dt = new Date(monday);
+        dt.setDate(monday.getDate() + idx);
+        return {
+          ...d,
+          date: dt,
+          dateLabel: formatShortDate(dt),
+          isToday: dt.getTime() === todayMidnight.getTime()
+        };
+      });
+
+      return {
+        key,
+        isoYear,
+        weekNum,
+        rangeText: `${formatShortDate(monday)} – ${formatShortDate(sunday)} ${sunday.getFullYear()}`,
+        dates
+      };
+    }
+
+    /* =========================================================================
+       5) MODAL STYRING
+       ========================================================================= */
+    function openModal(id) {
+      $(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      $(id).classList.add("hidden");
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.add("hidden");
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+      }
+    });
+
+    /* =========================================================================
+       6) AUTH UI & LOGIK
+       ========================================================================= */
+    function renderAuthMode() {
+      const isSignup = authMode === "signup";
+      $("auth-title").textContent = isSignup ? "Opret bruger" : "Login";
+      $("auth-submit").textContent = isSignup ? "Opret bruger" : "Login";
+      $("field-name").classList.toggle("hidden", !isSignup);
+      $("auth-name").required = isSignup;
+      $("auth-password").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      $("auth-forgot").classList.toggle("hidden", isSignup);
+      $("auth-toggle").textContent = isSignup
+        ? "Har du allerede en bruger? Login"
+        : "Ny bruger? Opret bruger";
+      $("auth-error").classList.add("hidden");
+      $("auth-info").classList.add("hidden");
+    }
+
+    $("auth-toggle").addEventListener("click", () => {
+      authMode = authMode === "signup" ? "login" : "signup";
+      renderAuthMode();
+    });
+
+    $("auth-forgot").addEventListener("click", async () => {
+      const email = $("auth-email").value.trim();
+      $("auth-error").classList.add("hidden");
+      $("auth-info").classList.add("hidden");
+      if (!email) {
+        $("auth-error").textContent = "Skriv din e-mail ovenfor først, så sender vi et nulstillingslink.";
+        $("auth-error").classList.remove("hidden");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        $("auth-info").textContent = "Der er sendt en e-mail med link til at nulstille kodeordet.";
+        $("auth-info").classList.remove("hidden");
+      } catch (err) {
+        $("auth-error").textContent = translateFirebaseError(err);
+        $("auth-error").classList.remove("hidden");
+      }
+    });
+
+    $("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("auth-error").classList.add("hidden");
+      $("auth-info").classList.add("hidden");
+
+      const name = $("auth-name").value.trim();
+      const email = $("auth-email").value.trim();
+      const password = $("auth-password").value;
+      const submitBtn = $("auth-submit");
+      submitBtn.disabled = true;
+
+      try {
+        if (authMode === "signup") {
+          const resolvedName = name || email.split("@")[0];
+          pendingSignupName = resolvedName;
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) {
+            await updateProfile(cred.user, { displayName: name });
+          }
+          await setDoc(doc(db, "users", cred.user.uid), {
+            name: resolvedName,
+            email: email.toLowerCase(),
+            createdAt: serverTimestamp()
+          }, { merge: true });
+          currentUserName = resolvedName;
+          $("header-user-name").textContent = currentUserName;
+          renderFamily();
+          localStorage.setItem(SEEN_LOGIN_KEY, "1");
+          showToast("Bruger oprettet!");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          localStorage.setItem(SEEN_LOGIN_KEY, "1");
+        }
+        $("auth-password").value = "";
+      } catch (err) {
+        $("auth-error").textContent = translateFirebaseError(err);
+        $("auth-error").classList.remove("hidden");
+      } finally {
+        pendingSignupName = null;
+        submitBtn.disabled = false;
+      }
+    });
+
+    async function handleLogout() {
+      cleanupListeners();
+      authMode = "login";
+      localStorage.setItem(SEEN_LOGIN_KEY, "1");
+      await signOut(auth);
+      renderAuthMode();
+    }
+
+    $("btn-logout").addEventListener("click", handleLogout);
+    $("btn-denied-logout").addEventListener("click", handleLogout);
+
+    /* =========================================================================
+       7) DATA ABONNEMENTER (FIRESTORE REALTIME)
+       ========================================================================= */
+    function cleanupListeners() {
+      if (unsubFamily) { unsubFamily(); unsubFamily = null; }
+      if (unsubWeek) { unsubWeek(); unsubWeek = null; }
+      if (unsubFreezer) { unsubFreezer(); unsubFreezer = null; }
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+    }
+
+    function handleDataError(err) {
+      console.error("Firestore fejl:", err);
+      if (err?.code === "permission-denied") {
+        $("denied-msg").textContent =
+          `Kontoen (${currentUser?.email || ""}) har ikke adgang til Firestore-databasen. ` +
+          `Tjek at Firestore Security Rules er indsat rigtigt i Firebase Console, og at din e-mail står på listen.`;
+        showView("view-denied");
+      } else {
+        showToast(translateFirebaseError(err), 3500);
+      }
+    }
+
+    function subscribeWeek() {
+      if (unsubWeek) { unsubWeek(); unsubWeek = null; }
+      const info = getWeekInfo(weekOffset);
+      currentWeekData = {};
+      renderMealPlan();
+
+      unsubWeek = onSnapshot(
+        doc(db, "weeks", info.key),
+        (snap) => {
+          currentWeekData = snap.exists() ? (snap.data() || {}) : {};
+          renderMealPlan();
+        },
+        handleDataError
+      );
+    }
+
+    function subscribeAll() {
+      cleanupListeners();
+
+      // Familiemedlemmer
+      unsubFamily = onSnapshot(
+        doc(db, "config", "family"),
+        (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().members) && snap.data().members.length === 4) {
+            familyMembers = snap.data().members;
+          } else {
+            familyMembers = DEFAULT_MEMBERS.map((m) => ({ ...m }));
+          }
+          renderMealPlan();
+          renderFamily();
+        },
+        handleDataError
+      );
+
+      // Fryser
+      unsubFreezer = onSnapshot(
+        collection(db, "freezer"),
+        (snap) => {
+          freezerItems = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.name || "").localeCompare(b.name || "", "da"));
+          renderFreezer();
+        },
+        handleDataError
+      );
+
+      // Aktuel uge
+      subscribeWeek();
+
+      // Brugere (kun for admin)
+      if (isAdminUser(currentUser)) {
+        unsubUsers = onSnapshot(
+          collection(db, "users"),
+          (snap) => {
+            registeredUsers = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.name || a.email || "").localeCompare(b.name || b.email || "", "da"));
+            renderUsers();
+          },
+          (err) => {
+            console.warn("Kunne ikke hente brugerliste:", err);
+          }
+        );
+      }
+    }
+
+    /* =========================================================================
+       8) NAVIGATION
+       ========================================================================= */
+    function setTab(tab) {
+      activeTab = tab;
+      ["plan", "freezer", "family"].forEach((t) => {
+        $(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    /* =========================================================================
+       9) MADPLAN
+       ========================================================================= */
+    $("btn-prev-week").addEventListener("click", () => { weekOffset--; subscribeWeek(); });
+    $("btn-next-week").addEventListener("click", () => { weekOffset++; subscribeWeek(); });
+    $("btn-this-week").addEventListener("click", () => { weekOffset = 0; subscribeWeek(); });
+
+    function renderMealPlan() {
+      const info = getWeekInfo(weekOffset);
+      $("week-title").textContent = `Uge ${info.weekNum}`;
+      $("week-range").textContent = info.rangeText;
+      $("btn-this-week").classList.toggle("hidden", weekOffset === 0);
+
+      const daysObj = currentWeekData.days || {};
+      const container = $("day-list");
+
+      container.innerHTML = info.dates.map((d) => {
+        const entry = daysObj[d.key] || {};
+        const dish = (entry.dish || "").trim();
+        const note = (entry.note || "").trim();
+        const url = safeDisplayUrl(entry.url || "");
+        const ratings = entry.ratings || {};
+
+        const ratingsHtml = familyMembers.map((m) => {
+          const r = ratings[m.id] || "";
+          return `
+            <div class="rating-row">
+              <div class="member-tag"><span>${escapeHtml(m.emoji)}</span><span>${escapeHtml(m.name)}</span></div>
+              <div class="rate-btns">
+                <button type="button" class="rate-btn ${r === "like" ? "active active-like" : ""}"
+                  data-rate-day="${d.key}" data-rate-member="${escapeHtml(m.id)}" data-rate-val="like"
+                  title="Det kan jeg lide" aria-label="${escapeHtml(m.name)}: Det kan jeg lide">👍</button>
+                <button type="button" class="rate-btn ${r === "want" ? "active active-want" : ""}"
+                  data-rate-day="${d.key}" data-rate-member="${escapeHtml(m.id)}" data-rate-val="want"
+                  title="Det vil jeg gerne smage" aria-label="${escapeHtml(m.name)}: Det vil jeg gerne smage">⭐</button>
+                <button type="button" class="rate-btn ${r === "dislike" ? "active active-dislike" : ""}"
+                  data-rate-day="${d.key}" data-rate-member="${escapeHtml(m.id)}" data-rate-val="dislike"
+                  title="Det kan jeg ikke lide" aria-label="${escapeHtml(m.name)}: Det kan jeg ikke lide">👎</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <article class="card day-card ${d.isToday ? "today" : ""}">
+            <div class="day-top">
+              <div>
+                <div class="day-label">
+                  <span>${d.label}</span>
+                  <span class="day-date">${d.dateLabel}</span>
+                  ${d.isToday ? '<span class="pill pill-today">I dag</span>' : ""}
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-edit-day="${d.key}">
+                ${dish ? "Rediger" : "+ Ret"}
+              </button>
+            </div>
+            ${dish
+              ? `<div class="dish-title">${escapeHtml(dish)}</div>`
+              : `<div class="dish-empty">Ingen ret planlagt endnu</div>`}
+            ${note ? `<p class="dish-note">${escapeHtml(note)}</p>` : ""}
+            ${url ? `<a class="recipe-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(getHostname(url))}</a>` : ""}
+            <div class="ratings-grid">${ratingsHtml}</div>
+          </article>`;
+      }).join("");
+    }
+
+    $("day-list").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit-day]");
+      if (editBtn) {
+        openMealModal(editBtn.dataset.editDay);
+        return;
+      }
+
+      const rateBtn = e.target.closest("[data-rate-day]");
+      if (rateBtn) {
+        const dayKey = rateBtn.dataset.rateDay;
+        const memberId = rateBtn.dataset.rateMember;
+        const clickedVal = rateBtn.dataset.rateVal;
+        const currentVal = currentWeekData?.days?.[dayKey]?.ratings?.[memberId] || null;
+        const nextVal = currentVal === clickedVal ? null : clickedVal;
+        const info = getWeekInfo(weekOffset);
+
+        try {
+          await setDoc(doc(db, "weeks", info.key), {
+            days: {
+              [dayKey]: {
+                ratings: {
+                  [memberId]: nextVal
+                }
+              }
+            },
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email
+          }, { merge: true });
+        } catch (err) {
+          showToast(translateFirebaseError(err), 3500);
+        }
+      }
+    });
+
+    function openMealModal(dayKey) {
+      const info = getWeekInfo(weekOffset);
+      const dayInfo = info.dates.find((x) => x.key === dayKey);
+      const entry = currentWeekData?.days?.[dayKey] || {};
+      $("modal-meal-title").textContent = dayInfo ? `${dayInfo.label} d. ${dayInfo.dateLabel}` : "Ret på madplanen";
+      $("meal-day-key").value = dayKey;
+      $("meal-dish").value = entry.dish || "";
+      $("meal-url").value = entry.url || "";
+      $("meal-note").value = entry.note || "";
+      $("btn-meal-clear").classList.toggle("hidden", !(entry.dish || entry.url || entry.note));
+      openModal("modal-meal");
+      setTimeout(() => $("meal-dish").focus(), 60);
+    }
+
+    $("meal-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dayKey = $("meal-day-key").value;
+      const dish = $("meal-dish").value.trim();
+      const rawUrl = $("meal-url").value.trim();
+      const url = normalizeUrl(rawUrl);
+      const note = $("meal-note").value.trim();
+
+      if (rawUrl && !url) {
+        showToast("Ugyldigt opskriftslink – start evt. med https://", 3200);
+        return;
+      }
+
+      const info = getWeekInfo(weekOffset);
+      $("btn-meal-save").disabled = true;
+      try {
+        await setDoc(doc(db, "weeks", info.key), {
+          days: {
+            [dayKey]: { dish, url, note }
+          },
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.email
+        }, { merge: true });
+        closeModal("modal-meal");
+        showToast("Madplan gemt");
+      } catch (err) {
+        showToast(translateFirebaseError(err), 3500);
+      } finally {
+        $("btn-meal-save").disabled = false;
+      }
+    });
+
+    $("btn-meal-clear").addEventListener("click", async () => {
+      const dayKey = $("meal-day-key").value;
+      const info = getWeekInfo(weekOffset);
+      try {
+        await setDoc(doc(db, "weeks", info.key), {
+          days: {
+            [dayKey]: { dish: "", url: "", note: "" }
+          },
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.email
+        }, { merge: true });
+        closeModal("modal-meal");
+        showToast("Dag ryddet");
+      } catch (err) {
+        showToast(translateFirebaseError(err), 3500);
+      }
+    });
+
+    /* =========================================================================
+       10) FRYSER (KØKKEN & GARAGE)
+       ========================================================================= */
+    document.querySelectorAll("[data-freezer-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        freezerFilter = btn.dataset.freezerFilter;
+        document.querySelectorAll("[data-freezer-filter]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.freezerFilter === freezerFilter);
+        });
+        renderFreezer();
+      });
+    });
+
+    $("freezer-search").addEventListener("input", renderFreezer);
+
+    function setPickedFreezer(val) {
+      pickedFreezer = val === "garage" ? "garage" : "kitchen";
+      document.querySelectorAll("[data-pick-freezer]").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.pickFreezer === pickedFreezer);
+      });
+    }
+
+    document.querySelectorAll("[data-pick-freezer]").forEach((btn) => {
+      btn.addEventListener("click", () => setPickedFreezer(btn.dataset.pickFreezer));
+    });
+
+    $("btn-add-freezer").addEventListener("click", () => openFreezerModal(null));
+
+    function openFreezerModal(item) {
+      $("modal-freezer-title").textContent = item ? "Rediger vare" : "Tilføj vare til fryser";
+      $("freezer-id").value = item ? item.id : "";
+      setPickedFreezer(item ? item.freezer : (freezerFilter === "garage" ? "garage" : "kitchen"));
+      $("freezer-name").value = item ? (item.name || "") : "";
+      $("freezer-qty").value = item ? (Number(item.quantity) || 0) : 1;
+      $("freezer-unit").value = item ? (item.unit || "") : "";
+      $("freezer-category").value = item ? (item.category || "Færdigretter") : "Færdigretter";
+      $("freezer-date").value = item ? (item.dateAdded || getTodayISO()) : getTodayISO();
+      $("freezer-note").value = item ? (item.note || "") : "";
+      openModal("modal-freezer");
+      setTimeout(() => $("freezer-name").focus(), 60);
+    }
+
+    function renderFreezer() {
+      const kitchenItems = freezerItems.filter((i) => (i.freezer || "kitchen") === "kitchen");
+      const garageItems = freezerItems.filter((i) => i.freezer === "garage");
+      $("count-all").textContent = `${freezerItems.length} ${freezerItems.length === 1 ? "vare" : "varer"}`;
+      $("count-kitchen").textContent = `${kitchenItems.length} ${kitchenItems.length === 1 ? "vare" : "varer"}`;
+      $("count-garage").textContent = `${garageItems.length} ${garageItems.length === 1 ? "vare" : "varer"}`;
+
+      const q = $("freezer-search").value.trim().toLowerCase();
+      const filtered = freezerItems.filter((item) => {
+        const loc = item.freezer === "garage" ? "garage" : "kitchen";
+        if (freezerFilter !== "all" && loc !== freezerFilter) return false;
+        if (!q) return true;
+        return [item.name, item.category, item.note, item.unit]
+          .some((s) => (s || "").toLowerCase().includes(q));
+      });
+
+      const container = $("freezer-list");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div class="big-ico">❄️</div>
+            <div>${q ? "Ingen varer matcher din søgning." : "Der er ingen varer her endnu."}</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => {
+        const isGarage = item.freezer === "garage";
+        const locPill = isGarage
+          ? '<span class="pill pill-garage">🚗 Garagefryser</span>'
+          : '<span class="pill pill-kitchen">🏠 Køkkenfryser</span>';
+        const qty = Number(item.quantity) || 0;
+        const metaParts = [];
+        if (item.unit) metaParts.push(`${qty} ${item.unit}`);
+        if (item.dateAdded) metaParts.push(`Indfrosset: ${formatISODateDK(item.dateAdded)}`);
+        if (item.note) metaParts.push(item.note);
+
+        return `
+          <article class="card freezer-card">
+            <div class="freezer-top">
+              <div style="min-width:0;">
+                <h3 class="freezer-name">${escapeHtml(item.name)}</h3>
+                <div class="badges">
+                  ${locPill}
+                  <span class="pill pill-cat">${escapeHtml(item.category || "Andet")}</span>
+                </div>
+                ${metaParts.length ? `<div class="freezer-meta">${escapeHtml(metaParts.join(" · "))}</div>` : ""}
+              </div>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" data-qty-id="${escapeHtml(item.id)}" data-qty-delta="-1" aria-label="Minus 1">−</button>
+                <div class="qty-val">${qty}</div>
+                <button type="button" class="qty-btn" data-qty-id="${escapeHtml(item.id)}" data-qty-delta="1" aria-label="Plus 1">+</button>
+              </div>
+            </div>
+            <div class="freezer-actions">
+              <button type="button" class="btn btn-soft btn-sm" data-send-id="${escapeHtml(item.id)}">📅 Sæt på madplan</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-edit-freezer="${escapeHtml(item.id)}">Rediger</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-freezer="${escapeHtml(item.id)}">Slet</button>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    $("freezer-list").addEventListener("click", async (e) => {
+      const qtyBtn = e.target.closest("[data-qty-id]");
+      if (qtyBtn) {
+        const id = qtyBtn.dataset.qtyId;
+        const delta = Number(qtyBtn.dataset.qtyDelta);
+        const item = freezerItems.find((i) => i.id === id);
+        if (!item) return;
+        const nextQty = Math.max(0, (Number(item.quantity) || 0) + delta);
+        try {
+          await updateDoc(doc(db, "freezer", id), {
+            quantity: nextQty,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email
+          });
+        } catch (err) {
+          showToast(translateFirebaseError(err), 3500);
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest("[data-edit-freezer]");
+      if (editBtn) {
+        const item = freezerItems.find((i) => i.id === editBtn.dataset.editFreezer);
+        if (item) openFreezerModal(item);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-freezer]");
+      if (delBtn) {
+        const item = freezerItems.find((i) => i.id === delBtn.dataset.delFreezer);
+        if (!item) return;
+        if (!confirm(`Vil du slette "${item.name}" fra fryseren?`)) return;
+        try {
+          await deleteDoc(doc(db, "freezer", item.id));
+          showToast("Vare slettet");
+        } catch (err) {
+          showToast(translateFirebaseError(err), 3500);
+        }
+        return;
+      }
+
+      const sendBtn = e.target.closest("[data-send-id]");
+      if (sendBtn) {
+        const item = freezerItems.find((i) => i.id === sendBtn.dataset.sendId);
+        if (item) openSendPlanModal(item);
+      }
+    });
+
+    $("freezer-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("freezer-id").value;
+      const payload = {
+        freezer: pickedFreezer,
+        name: $("freezer-name").value.trim(),
+        quantity: Math.max(0, Math.round(Number($("freezer-qty").value) || 0)),
+        unit: $("freezer-unit").value.trim(),
+        category: $("freezer-category").value,
+        dateAdded: $("freezer-date").value,
+        note: $("freezer-note").value.trim(),
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser.email
+      };
+      if (!payload.name) return;
+
+      $("btn-freezer-save").disabled = true;
+      try {
+        if (id) {
+          await updateDoc(doc(db, "freezer", id), payload);
+          showToast("Vare opdateret");
+        } else {
+          await addDoc(collection(db, "freezer"), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+          showToast("Tilføjet til fryser");
+        }
+        closeModal("modal-freezer");
+      } catch (err) {
+        showToast(translateFirebaseError(err), 3500);
+      } finally {
+        $("btn-freezer-save").disabled = false;
+      }
+    });
+
+    function openSendPlanModal(item) {
+      const info = getWeekInfo(weekOffset);
+      const locText = item.freezer === "garage" ? "Garagefryser" : "Køkkenfryser";
+      $("send-item-id").value = item.id;
+      $("send-item-summary").textContent = `"${item.name}" fra ${locText}`;
+      $("send-week-label").textContent = `uge ${info.weekNum}`;
+
+      const sel = $("send-day-select");
+      sel.innerHTML = info.dates.map((d) =>
+        `<option value="${d.key}" ${d.isToday ? "selected" : ""}>${d.label} d. ${d.dateLabel}</option>`
+      ).join("");
+      $("send-decrement").checked = (Number(item.quantity) || 0) > 0;
+      $("send-decrement").disabled = (Number(item.quantity) || 0) <= 0;
+
+      updateOverwriteWarning();
+      openModal("modal-send-plan");
+    }
+
+    function updateOverwriteWarning() {
+      const dayKey = $("send-day-select").value;
+      const existing = currentWeekData?.days?.[dayKey]?.dish?.trim();
+      const warn = $("send-overwrite-warn");
+      if (existing) {
+        warn.textContent = `Der står allerede "${existing}" denne dag. Den bliver erstattet.`;
+        warn.classList.remove("hidden");
+      } else {
+        warn.classList.add("hidden");
+      }
+    }
+
+    $("send-day-select").addEventListener("change", updateOverwriteWarning);
+
+    $("send-plan-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const itemId = $("send-item-id").value;
+      const dayKey = $("send-day-select").value;
+      const shouldDec = $("send-decrement").checked;
+      const item = freezerItems.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const info = getWeekInfo(weekOffset);
+      const locText = item.freezer === "garage" ? "Garagefryser" : "Køkkenfryser";
+      const noteParts = [`Fra ${locText}`];
+      if (item.note) noteParts.push(item.note);
+
+      try {
+        await setDoc(doc(db, "weeks", info.key), {
+          days: {
+            [dayKey]: {
+              dish: item.name,
+              note: noteParts.join(" · "),
+              url: ""
+            }
+          },
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.email
+        }, { merge: true });
+
+        if (shouldDec && (Number(item.quantity) || 0) > 0) {
+          await updateDoc(doc(db, "freezer", item.id), {
+            quantity: Math.max(0, (Number(item.quantity) || 0) - 1),
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser.email
+          });
+        }
+
+        closeModal("modal-send-plan");
+        const dayObj = DAYS.find((d) => d.key === dayKey);
+        showToast(`Sat på ${dayObj ? dayObj.label : "madplanen"}`);
+      } catch (err) {
+        showToast(translateFirebaseError(err), 3500);
+      }
+    });
+
+    /* =========================================================================
+       11) FAMILIE & ADMINISTRATOR
+       ========================================================================= */
+    function renderFamily() {
+      const admin = isAdminUser(currentUser);
+      $("header-admin-pill").classList.toggle("hidden", !admin);
+      $("admin-users-card").classList.toggle("hidden", !admin);
+      $("admin-hint").classList.toggle("hidden", isAdminConfigured());
+
+      $("account-summary").textContent =
+        `Logget ind som ${currentUserName || currentUser?.email || ""} (${currentUser?.email || ""})` +
+        (admin ? " — Administrator" : " — Familiemedlem");
+
+      const area = $("family-members-area");
+      if (admin) {
+        $("family-sub").textContent = "Som administrator kan du ændre navne og emojis på de 4 familiemedlemmer.";
+        area.innerHTML = `
+          <form id="family-edit-form">
+            ${familyMembers.map((m, idx) => `
+              <div class="member-edit-row">
+                <input class="input" style="text-align:center;" type="text" data-member-emoji="${idx}" value="${escapeHtml(m.emoji)}" maxlength="4" aria-label="Emoji for medlem ${idx + 1}">
+                <input class="input" type="text" data-member-name="${idx}" value="${escapeHtml(m.name)}" placeholder="Navn" required aria-label="Navn for medlem ${idx + 1}">
+              </div>`).join("")}
+            <div style="margin-top:12px;">
+              <button class="btn btn-primary btn-sm" type="submit">Gem familienavne</button>
+            </div>
+          </form>`;
+
+        $("family-edit-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const updated = familyMembers.map((m, idx) => ({
+            id: m.id,
+            emoji: document.querySelector(`[data-member-emoji="${idx}"]`).value.trim() || m.emoji,
+            name: document.querySelector(`[data-member-name="${idx}"]`).value.trim() || m.name
+          }));
+          try {
+            await setDoc(doc(db, "config", "family"), {
+              members: updated,
+              updatedAt: serverTimestamp(),
+              updatedBy: currentUser.uid
+            }, { merge: true });
+            showToast("Familienavne gemt");
+          } catch (err) {
+            showToast(translateFirebaseError(err), 3500);
+          }
+        });
+      } else {
+        $("family-sub").textContent = "Alle kan rette i madplan og frysere. Kun administratoren kan ændre navne og brugeradgang.";
+        area.innerHTML = `
+          <div class="member-view-grid">
+            ${familyMembers.map((m) => `
+              <div class="member-view-item">
+                <span>${escapeHtml(m.emoji)}</span>
+                <span>${escapeHtml(m.name)}</span>
+              </div>`).join("")}
+          </div>`;
+      }
+    }
+
+    function renderUsers() {
+      const container = $("users-list");
+      if (!container) return;
+      if (registeredUsers.length === 0) {
+        container.innerHTML = `<div style="font-size:13.5px;color:var(--text-muted);">Ingen registrerede profiler fundet endnu.</div>`;
+        return;
+      }
+
+      container.innerHTML = registeredUsers.map((u) => {
+        const isRowAdmin = isAdminConfigured() && (u.email || "").toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+        return `
+          <div class="user-row">
+            <div class="user-info">
+              <div class="user-name">
+                <span>${escapeHtml(u.name || "Bruger")}</span>
+                ${isRowAdmin ? '<span class="pill pill-admin">👑 Admin</span>' : ""}
+              </div>
+              <div class="user-email">${escapeHtml(u.email || "")}</div>
+            </div>
+            ${!isRowAdmin
+              ? `<button type="button" class="btn btn-danger btn-sm" data-remove-user="${escapeHtml(u.id)}">Fjern fra liste</button>`
+              : ""}
+          </div>`;
+      }).join("");
+    }
+
+    $("users-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-remove-user]");
+      if (!btn) return;
+      const uid = btn.dataset.removeUser;
+      const u = registeredUsers.find((x) => x.id === uid);
+      if (!u) return;
+      if (!confirm(`Fjern "${u.name || u.email}" fra brugeroversigten?`)) return;
+      try {
+        await deleteDoc(doc(db, "users", uid));
+        showToast("Fjernet fra oversigten");
+      } catch (err) {
+        showToast(translateFirebaseError(err), 3500);
+      }
+    });
+
+    // Opret ny bruger via sekundær Firebase-instans, så admin ikke logges ud
+    $("admin-add-user-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminUser(currentUser)) {
+        showToast("Kun administratoren kan oprette familie-logins.");
+        return;
+      }
+      $("admin-user-error").classList.add("hidden");
+      const name = $("new-user-name").value.trim();
+      const email = $("new-user-email").value.trim();
+      const password = $("new-user-password").value;
+      const btn = $("btn-admin-add-user");
+      btn.disabled = true;
+
+      let secondaryApp = null;
+      try {
+        secondaryApp = initializeApp(firebaseConfig, `admin-create-${Date.now()}`);
+        const secondaryAuth = getAuth(secondaryApp);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        if (name) {
+          await updateProfile(cred.user, { displayName: name });
+        }
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name: name || email.split("@")[0],
+          email: email.toLowerCase(),
+          createdAt: serverTimestamp()
+        }, { merge: true });
+        await signOut(secondaryAuth);
+
+        $("new-user-name").value = "";
+        $("new-user-email").value = "";
+        $("new-user-password").value = "";
+        showToast(`Login oprettet til ${name || email}`);
+      } catch (err) {
+        $("admin-user-error").textContent = translateFirebaseError(err);
+        $("admin-user-error").classList.remove("hidden");
+      } finally {
+        if (secondaryApp) {
+          try { await deleteApp(secondaryApp); } catch (_) {}
+        }
+        btn.disabled = false;
+      }
+    });
+
+    /* =========================================================================
+       12) OPSTART & SERVICE WORKER
+       ========================================================================= */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service Worker kunne ikke registreres:", err);
+        });
+      });
+    }
+
+    async function boot() {
+      if (!isConfigComplete()) {
+        showView("view-setup");
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        await setPersistence(auth, browserLocalPersistence);
+      } catch (err) {
+        console.error("Firebase init fejl:", err);
+        showView("view-setup");
+        return;
+      }
+
+      renderAuthMode();
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (!user) {
+          cleanupListeners();
+          showView("view-auth");
+          return;
+        }
+
+        currentUserName = pendingSignupName || user.displayName || user.email?.split("@")[0] || "Bruger";
+        $("header-user-name").textContent = currentUserName;
+        localStorage.setItem(SEEN_LOGIN_KEY, "1");
+
+        // Sørg for at brugerprofilen findes i oversigten
+        setDoc(doc(db, "users", user.uid), {
+          name: currentUserName,
+          email: (user.email || "").toLowerCase(),
+          lastLoginAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        renderFamily();
+        showView("view-app");
+        subscribeAll();
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>
